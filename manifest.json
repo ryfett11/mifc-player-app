@@ -1,0 +1,22 @@
+{
+  "name": "Mercer Island FC Player App",
+  "short_name": "MIFC Player",
+  "description": "Mercer Island FC player development, playbook, training timer & soccer IQ.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#12070C",
+  "theme_color": "#4B1026",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
