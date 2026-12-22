@@ -2169,6 +2169,10 @@ I have **100 built-in soccer Q&As** ready instantly (zero API credits needed!).
             updateBreath();
             breathInterval = setInterval(updateBreath, 1000);
         }
+        if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
+}
+
     </script>
 </body>
 </html>
