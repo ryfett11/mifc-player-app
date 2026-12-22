@@ -1,0 +1,2419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#6D1D3A">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Mercer Island FC — Player Development App</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        mifc: {
+                            bg: '#12070C',
+                            surface: '#1D0B13',
+                            card: '#260F1A',
+                            border: '#441D2E',
+                            maroon: '#6D1D3A',
+                            maroonLight: '#872649',
+                            maroonDark: '#4B1026',
+                            gold: '#D4AF37',
+                            goldLight: '#F0C75E'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Scrollbars */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(212, 175, 55, 0.25); border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(212, 175, 55, 0.55); }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* Typing indicator animation */
+        @keyframes bounce-dot {
+            0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+            40% { transform: scale(1); opacity: 1; }
+        }
+        .typing-dot { animation: bounce-dot 1.4s infinite ease-in-out both; }
+        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+
+        /* Smooth breathing circle transition */
+        #breath-circle {
+            transition: transform 3.8s ease-in-out, box-shadow 1.2s ease;
+        }
+    </style>
+</head>
+<body class="bg-mifc-bg text-stone-100 font-sans antialiased h-[100dvh] flex flex-col overflow-hidden selection:bg-mifc-gold/30">
+
+    <!-- ==================== TOP APP HEADER ==================== -->
+    <header class="flex-none bg-mifc-surface/95 border-b border-mifc-border shadow-lg z-30">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2">
+
+            <!-- MIFC Club Crest & Title -->
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="flex-none w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-mifc-maroon to-mifc-maroonDark border border-mifc-gold/70 flex items-center justify-center text-mifc-goldLight shadow-md">
+                    <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="9" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 7l3 2.5-1.2 3.5H10.2L9 9.5 12 7z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v4m7.5 2.5L15 9.5m2.5 8L13.8 13m-7.3 4.5L10.2 13M4.5 9.5L9 9.5" />
+                    </svg>
+                </div>
+                <div class="min-w-0">
+                    <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white truncate leading-tight">
+                        Mercer Island FC <span class="text-mifc-goldLight">Player App</span>
+                    </h1>
+                    <p id="header-profile-pill" class="text-[11px] text-stone-300/80 truncate">
+                        MIFC Player • 9v9 • #8 Midfielder
+                    </p>
+                </div>
+            </div>
+
+            <!-- Desktop Primary Navigation (lg+) -->
+            <nav id="desktop-nav" class="hidden lg:flex items-center gap-1 bg-mifc-bg/80 p-1 rounded-2xl border border-mifc-border" aria-label="Main Navigation">
+                <!-- Populated by JS -->
+            </nav>
+
+            <!-- Language Toggle (EN/ES) & Quick Badges Pill -->
+            <div class="flex items-center gap-1.5 sm:gap-2 flex-none">
+                <button id="btn-lang-toggle" onclick="toggleLanguage()" type="button" title="Switch Language (English / Español)"
+                    class="min-h-[36px] px-2.5 sm:px-3 rounded-xl bg-mifc-card hover:bg-mifc-maroon border border-mifc-gold/50 text-xs font-extrabold text-white flex items-center gap-1 transition-all active:scale-95">
+                    <span id="lang-en-pill" class="text-mifc-goldLight">EN</span>
+                    <span class="text-stone-500">/</span>
+                    <span id="lang-es-pill" class="text-stone-400">ES</span>
+                </button>
+                <button onclick="switchMainTab('mygame')" type="button"
+                    class="min-h-[36px] px-2.5 sm:px-3 rounded-xl bg-mifc-card hover:bg-mifc-maroon border border-mifc-border hover:border-mifc-gold/60 text-xs font-bold text-mifc-goldLight flex items-center gap-1.5 transition-all active:scale-95">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 18.657A8 8 0 016.343 7.343S7 9 9 10c0-2 .5-5 2.986-7C14 5 16.09 5.777 17.656 7.343A7.975 7.975 0 0120 13a7.975 7.975 0 01-2.343 5.657z" />
+                    </svg>
+                    <span id="header-badge-count" class="hidden sm:inline">0 Badges</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== MAIN CONTENT CONTAINER ==================== -->
+    <main class="flex-1 flex flex-col overflow-hidden relative">
+
+        <!-- ================================================================ -->
+        <!-- VIEW 1: AI COACH (CHAT + SKILL/PRESSING/GK DIAGNOSTICS)          -->
+        <!-- ================================================================ -->
+        <section id="view-coach" class="flex flex-1 flex-col overflow-hidden">
+            <!-- Skill & Tactical Module Pill Bar -->
+            <div class="flex-none bg-mifc-surface/80 border-b border-mifc-border px-3 sm:px-6 py-2">
+                <div class="max-w-7xl mx-auto flex flex-col gap-2">
+                    <nav id="coach-module-nav" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5" role="tablist" aria-label="Coaching Topics">
+                        <!-- Populated by JS -->
+                    </nav>
+                    <!-- Mobile Sub-Tab Switcher (<1024px) -->
+                    <div class="lg:hidden grid grid-cols-2 gap-1.5 bg-mifc-bg p-1 rounded-xl border border-mifc-border">
+                        <button id="coach-sub-chat" onclick="setCoachSubTab('chat')" type="button"
+                            class="min-h-[34px] rounded-lg text-xs font-bold transition-all">AI Coach Chat</button>
+                        <button id="coach-sub-diag" onclick="setCoachSubTab('diag')" type="button"
+                            class="min-h-[34px] rounded-lg text-xs font-bold transition-all">Checkpoints & Videos</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2-Column Workspace -->
+            <div class="flex-1 max-w-7xl w-full mx-auto flex overflow-hidden">
+                <!-- Left: Chat Panel -->
+                <div id="coach-panel-chat" class="flex flex-col w-full lg:w-[58%] h-full border-r border-mifc-border/80 bg-mifc-bg">
+                    <div class="flex-none px-4 py-2 bg-mifc-surface/60 border-b border-mifc-border/80 flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2 text-xs text-stone-200 truncate">
+                            <span class="w-2 h-2 rounded-full bg-mifc-goldLight animate-pulse flex-none"></span>
+                            <span id="chat-context-banner" class="truncate">Active Focus: <strong class="text-mifc-goldLight">Ask Anything & Rules</strong></span>
+                        </div>
+                        <button onclick="resetChat()" type="button"
+                            class="flex-none text-[11px] font-bold text-stone-300 hover:text-mifc-goldLight bg-mifc-card border border-mifc-border px-2.5 py-1 rounded-lg transition-all">
+                            <span id="btn-reset-label">Reset</span>
+                        </button>
+                    </div>
+
+                    <div id="chat-messages" class="flex-1 overflow-y-auto px-4 py-4 space-y-4 scroll-smooth">
+                        <!-- Messages injected by JS -->
+                    </div>
+
+                    <div class="flex-none bg-mifc-surface/90 border-t border-mifc-border px-4 py-2.5 space-y-2">
+                        <div id="quick-prompts" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+                            <!-- Chips injected by JS -->
+                        </div>
+                        <form onsubmit="handleChatSubmit(event)" class="flex items-end gap-2">
+                            <textarea id="chat-input" rows="1" placeholder="Ask anything: offside, high press role, goalkeeper tips, passing fix..."
+                                class="flex-1 min-h-[42px] bg-mifc-bg text-stone-100 placeholder-stone-500 text-sm rounded-xl border border-mifc-border focus:border-mifc-gold focus:ring-1 focus:ring-mifc-gold px-3.5 py-2 resize-none max-h-24 outline-none transition-all"
+                                onkeydown="handleChatKeyDown(event)"></textarea>
+                            <button id="btn-send" type="submit"
+                                class="flex-none min-h-[42px] px-4 rounded-xl bg-mifc-maroon hover:bg-mifc-maroonLight disabled:opacity-50 text-white border border-mifc-gold/50 font-bold text-sm flex items-center justify-center gap-1.5 shadow-md transition-all active:scale-95">
+                                <span id="btn-send-label" class="hidden sm:inline">Send</span>
+                                <svg class="w-4 h-4 text-mifc-goldLight" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M12 5l7 7-7 7" />
+                                </svg>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Right: Diagnostics & YouTube Panel -->
+                <aside id="coach-panel-diag" class="hidden lg:flex flex-col w-full lg:w-[42%] h-full bg-mifc-surface/40 overflow-y-auto">
+                    <div class="p-4 space-y-4">
+                        <div class="pb-3 border-b border-mifc-border space-y-2.5">
+                            <div>
+                                <h2 id="diag-heading" class="text-sm font-extrabold uppercase tracking-wider text-mifc-goldLight">Soccer IQ & Key Checkpoints</h2>
+                                <p id="diag-subtitle" class="text-xs text-stone-300/80 mt-0.5">Tap any card to ask your MIFC Coach.</p>
+                            </div>
+                            <a id="yt-video-link" href="#" target="_blank" rel="noopener noreferrer"
+                                class="w-full min-h-[38px] px-3 py-2 rounded-xl bg-mifc-card hover:bg-mifc-maroon/60 border border-mifc-border hover:border-mifc-gold/50 text-xs font-semibold text-stone-100 flex items-center justify-between gap-2 transition-all">
+                                <span class="flex items-center gap-2 truncate">
+                                    <svg class="w-4 h-4 text-red-500 flex-none" fill="currentColor" viewBox="0 0 24 24">
+                                        <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+                                    </svg>
+                                    <span id="yt-video-label" class="truncate">Watch Slow-Mo on YouTube</span>
+                                </span>
+                                <svg class="w-3.5 h-3.5 text-mifc-goldLight flex-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                                </svg>
+                            </a>
+                        </div>
+                        <div id="diagnostic-list" class="space-y-3">
+                            <!-- Checkpoints injected by JS -->
+                        </div>
+                    </div>
+                </aside>
+            </div>
+        </section>
+
+        <!-- ================================================================ -->
+        <!-- VIEW 2: PLAYBOOK (TEAM TACTICS + EVERY PLAYER'S ROLE)            -->
+        <!-- ================================================================ -->
+        <section id="view-playbook" class="hidden flex-1 overflow-y-auto bg-mifc-bg">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 py-5 space-y-5">
+                <!-- Header + Sub-mode Switcher -->
+                <div class="border-b border-mifc-border pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h2 id="pb-heading" class="text-lg sm:text-xl font-extrabold text-white">MIFC Tactical Playbook & Player Roles</h2>
+                        <p id="pb-subtitle" class="text-xs sm:text-sm text-stone-300/80">Learn how High Press, Mid Press, Low Block, Build-Up & Transitions work—and your exact job on the pitch.</p>
+                    </div>
+                    <div class="inline-grid grid-cols-2 gap-1 bg-mifc-surface p-1 rounded-xl border border-mifc-border self-start sm:self-auto">
+                        <button id="pb-mode-systems" onclick="setPlaybookMode('systems')" type="button"
+                            class="min-h-[34px] px-3.5 rounded-lg text-xs font-bold transition-all">Team Systems</button>
+                        <button id="pb-mode-positions" onclick="setPlaybookMode('positions')" type="button"
+                            class="min-h-[34px] px-3.5 rounded-lg text-xs font-bold transition-all">Position Guide (8)</button>
+                    </div>
+                </div>
+
+                <!-- Sub-View A: Team Systems & Phases -->
+                <div id="playbook-systems-view" class="space-y-4">
+                    <div id="tactic-pills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+                        <!-- Tactic pills injected by JS -->
+                    </div>
+                    <div id="tactic-detail-card" class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                        <!-- Visual pitch + Roles injected by JS -->
+                    </div>
+                </div>
+
+                <!-- Sub-View B: Position Guide -->
+                <div id="playbook-positions-view" class="hidden space-y-4">
+                    <div id="position-pills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+                        <!-- Position pills injected by JS -->
+                    </div>
+                    <div id="position-detail-card">
+                        <!-- Position breakdown injected by JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================================ -->
+        <!-- VIEW 3: TRAIN (10-MIN BACKYARD TIMER, GK PATH & JUGGLING)        -->
+        <!-- ================================================================ -->
+        <section id="view-train" class="hidden flex-1 overflow-y-auto bg-mifc-bg">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 py-5 space-y-6">
+                <!-- Header + Outfield/GK Path Switcher -->
+                <div class="border-b border-mifc-border pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h2 id="train-heading" class="text-lg sm:text-xl font-extrabold text-white">10-Minute Backyard & Wall-Ball Hub</h2>
+                        <p id="train-subtitle" class="text-xs sm:text-sm text-stone-300/80">Prop your phone up, hit Start, and get 1,000+ quality touches between team practices.</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <div class="inline-grid grid-cols-2 gap-1 bg-mifc-surface p-1 rounded-xl border border-mifc-border">
+                            <button id="train-path-outfield" onclick="setTrainPath('outfield')" type="button"
+                                class="min-h-[34px] px-3 rounded-lg text-xs font-bold transition-all">Outfield Path</button>
+                            <button id="train-path-gk" onclick="setTrainPath('gk')" type="button"
+                                class="min-h-[34px] px-3 rounded-lg text-xs font-bold transition-all">🧤 Goalkeeper Path</button>
+                        </div>
+                        <span class="inline-flex items-center gap-1.5 text-xs font-bold text-mifc-goldLight bg-mifc-card border border-mifc-border px-3 py-1.5 rounded-xl">
+                            <span id="train-done-label">Workouts Done:</span>
+                            <strong id="workouts-completed-count" class="text-white">0</strong>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Goalkeeper Path Spotlight Banner -->
+                <div id="gk-path-banner" class="hidden bg-gradient-to-r from-mifc-maroon/80 to-mifc-card border border-mifc-gold/60 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-lg">
+                    <div class="space-y-1">
+                        <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-mifc-gold text-mifc-bg">MIFC Goalkeeper Union</span>
+                        <h3 id="gk-banner-title" class="text-sm sm:text-base font-extrabold text-white">Dedicated Goalkeeper Development Path</h3>
+                        <p id="gk-banner-desc" class="text-xs text-stone-200/90 max-w-2xl">Master the 4 GK pillars: Set Position & W-Grip Handling, Safe Low Collapse Diving, Angle Narrowing (1v1s), and Calm Distribution with your feet.</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2 flex-none">
+                        <button onclick="openGoalkeeperCoach()" type="button"
+                            class="min-h-[36px] px-3.5 rounded-xl bg-mifc-gold hover:bg-mifc-goldLight text-mifc-bg text-xs font-extrabold transition-all">
+                            Ask GK AI Coach
+                        </button>
+                        <button onclick="switchMainTab('quiz'); startBuiltInQuiz('gk');" type="button"
+                            class="min-h-[36px] px-3.5 rounded-xl bg-mifc-surface hover:bg-mifc-maroon text-mifc-goldLight border border-mifc-gold/50 text-xs font-bold transition-all">
+                            Take GK Quiz
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                    <!-- Left: Workout Selector + Interval Timer -->
+                    <div class="lg:col-span-7 space-y-4">
+                        <div id="workout-selector" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <!-- Workouts injected by JS -->
+                        </div>
+
+                        <!-- Live Interval Timer Card -->
+                        <div class="bg-mifc-card border border-mifc-gold/40 rounded-2xl p-5 shadow-xl space-y-4">
+                            <div class="flex items-center justify-between gap-2">
+                                <div>
+                                    <span id="timer-phase-badge" class="inline-block text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">READY</span>
+                                    <h3 id="timer-drill-name" class="text-base sm:text-lg font-extrabold text-white mt-1">Fast Toe Taps</h3>
+                                </div>
+                                <div class="text-right">
+                                    <div id="timer-step-count" class="text-xs font-bold text-mifc-goldLight">Drill 1 / 6</div>
+                                    <div id="timer-clock" class="text-3xl sm:text-4xl font-black font-mono text-white tracking-tight">00:30</div>
+                                </div>
+                            </div>
+
+                            <!-- Progress Bar -->
+                            <div class="w-full h-2.5 bg-mifc-bg rounded-full overflow-hidden border border-mifc-border">
+                                <div id="timer-progress-bar" class="h-full bg-gradient-to-r from-mifc-gold to-mifc-goldLight transition-all duration-300" style="width: 100%;"></div>
+                            </div>
+
+                            <p id="timer-drill-cue" class="text-xs sm:text-sm text-stone-200 bg-mifc-bg/70 border border-mifc-border rounded-xl p-3 leading-relaxed">
+                                Stay light on the balls of your feet, soft touches on top of the ball, eyes up!
+                            </p>
+
+                            <!-- Timer Controls -->
+                            <div class="flex flex-wrap items-center gap-2">
+                                <button id="btn-timer-toggle" onclick="toggleTimer()" type="button"
+                                    class="flex-1 min-h-[42px] px-4 rounded-xl bg-mifc-gold hover:bg-mifc-goldLight text-mifc-bg font-extrabold text-sm transition-all active:scale-95">
+                                    Start Workout
+                                </button>
+                                <button onclick="nextTimerDrill()" type="button"
+                                    class="min-h-[42px] px-4 rounded-xl bg-mifc-maroon hover:bg-mifc-maroonLight text-white border border-mifc-gold/40 font-bold text-xs transition-all">
+                                    Next Drill →
+                                </button>
+                                <button onclick="resetTimer()" type="button"
+                                    class="min-h-[42px] px-3.5 rounded-xl bg-mifc-surface hover:bg-mifc-bg text-stone-300 border border-mifc-border font-bold text-xs transition-all">
+                                    Reset
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right: Personal Bests & Juggling Club -->
+                    <div class="lg:col-span-5 bg-mifc-card border border-mifc-border rounded-2xl p-5 space-y-4 shadow-lg">
+                        <div class="flex items-center justify-between border-b border-mifc-border pb-3">
+                            <div>
+                                <h3 class="text-sm sm:text-base font-extrabold text-white">Personal Bests & Juggling Club</h3>
+                                <p class="text-xs text-stone-300/80">Beat your record by +1 every week! Saved automatically.</p>
+                            </div>
+                            <span class="text-xs font-extrabold text-mifc-goldLight bg-mifc-maroon/60 border border-mifc-gold/40 px-2.5 py-1 rounded-lg">PB Tracker</span>
+                        </div>
+                        <div id="pb-cards" class="space-y-2.5">
+                            <!-- PB rows injected by JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================================ -->
+        <!-- VIEW 4: SOCCER IQ QUIZ (BUILT-IN + AI QUIZ GENERATOR)            -->
+        <!-- ================================================================ -->
+        <section id="view-quiz" class="hidden flex-1 overflow-y-auto bg-mifc-bg">
+            <div class="max-w-4xl mx-auto px-4 sm:px-6 py-5 space-y-5">
+                <div class="border-b border-mifc-border pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h2 id="quiz-heading" class="text-lg sm:text-xl font-extrabold text-white">Soccer IQ & Beat-the-Ref Quiz</h2>
+                        <p id="quiz-subtitle" class="text-xs sm:text-sm text-stone-300/80">Sharpen your rules, pressing triggers, goalkeeper IQ, and game decisions.</p>
+                    </div>
+                    <button id="btn-ai-quiz" onclick="generateAIQuiz()" type="button"
+                        class="min-h-[38px] px-4 rounded-xl bg-gradient-to-r from-mifc-gold to-mifc-goldLight text-mifc-bg font-extrabold text-xs flex items-center gap-1.5 shadow-md hover:opacity-95 transition-all active:scale-95">
+                        <span>✨ AI Generate Fresh Quiz</span>
+                    </button>
+                </div>
+
+                <!-- Quiz Category Pills -->
+                <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+                    <button onclick="startBuiltInQuiz('rules')" id="qcat-rules" type="button" class="flex-none min-h-[36px] px-4 rounded-xl text-xs font-bold border transition-all">Rules & Offsides</button>
+                    <button onclick="startBuiltInQuiz('pressing')" id="qcat-pressing" type="button" class="flex-none min-h-[36px] px-4 rounded-xl text-xs font-bold border transition-all">Pressing & Tactics</button>
+                    <button onclick="startBuiltInQuiz('decisions')" id="qcat-decisions" type="button" class="flex-none min-h-[36px] px-4 rounded-xl text-xs font-bold border transition-all">Read the Game</button>
+                    <button onclick="startBuiltInQuiz('gk')" id="qcat-gk" type="button" class="flex-none min-h-[36px] px-4 rounded-xl text-xs font-bold border transition-all">🧤 Goalkeeper IQ</button>
+                </div>
+
+                <!-- Active Quiz Card -->
+                <div id="quiz-card" class="bg-mifc-card border border-mifc-border rounded-2xl p-5 sm:p-6 shadow-xl space-y-4">
+                    <!-- Quiz content injected by JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================================ -->
+        <!-- VIEW 5: MY GAME (PROFILE, BADGES, BREATHING, CHECKLIST, JOURNAL) -->
+        <!-- ================================================================ -->
+        <section id="view-mygame" class="hidden flex-1 overflow-y-auto bg-mifc-bg">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 py-5 space-y-6">
+                <div class="border-b border-mifc-border pb-4">
+                    <h2 class="text-lg sm:text-xl font-extrabold text-white">My Game — Profile, Badges & Match-Day Mindset</h2>
+                    <p class="text-xs sm:text-sm text-stone-300/80">Customize your AI Coach, unlock MIFC badges, calm pre-game nerves, and reflect after matches.</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                    <!-- Player Profile Customizer -->
+                    <div class="lg:col-span-5 bg-mifc-card border border-mifc-border rounded-2xl p-5 space-y-3.5 shadow-lg">
+                        <h3 class="text-sm font-extrabold uppercase tracking-wider text-mifc-goldLight">Player Profile (Personalizes AI Coach)</h3>
+                        <div class="space-y-3 text-xs">
+                            <div>
+                                <label class="block text-stone-300 font-semibold mb-1">Player First Name / Nickname</label>
+                                <input id="prof-name" type="text" class="w-full bg-mifc-bg border border-mifc-border focus:border-mifc-gold rounded-xl px-3 py-2 text-sm text-white outline-none" placeholder="e.g., Alex">
+                            </div>
+                            <div class="grid grid-cols-2 gap-2.5">
+                                <div>
+                                    <label class="block text-stone-300 font-semibold mb-1">Game Format</label>
+                                    <select id="prof-format" class="w-full bg-mifc-bg border border-mifc-border focus:border-mifc-gold rounded-xl px-3 py-2 text-sm text-white outline-none">
+                                        <option value="7v7">7v7 (Build-Out Line)</option>
+                                        <option value="9v9">9v9 (Intermediate)</option>
+                                        <option value="11v11">11v11 (Full Field)</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-stone-300 font-semibold mb-1">Favorite Position</label>
+                                    <select id="prof-pos" class="w-full bg-mifc-bg border border-mifc-border focus:border-mifc-gold rounded-xl px-3 py-2 text-sm text-white outline-none">
+                                        <option value="Goalkeeper">Goalkeeper</option>
+                                        <option value="Center Back">Center Back</option>
+                                        <option value="Fullback">Fullback</option>
+                                        <option value="#6 Holding Mid">#6 Holding Mid</option>
+                                        <option value="#8 Midfielder">#8 Midfielder</option>
+                                        <option value="#10 Playmaker">#10 Playmaker</option>
+                                        <option value="Winger">Winger</option>
+                                        <option value="Striker">Striker</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-stone-300 font-semibold mb-1">This Week's Focus Goal</label>
+                                <input id="prof-goal" type="text" class="w-full bg-mifc-bg border border-mifc-border focus:border-mifc-gold rounded-xl px-3 py-2 text-sm text-white outline-none" placeholder="e.g., Scan twice & use my weak foot">
+                            </div>
+                            <button onclick="savePlayerProfile()" type="button"
+                                class="w-full min-h-[40px] rounded-xl bg-mifc-gold hover:bg-mifc-goldLight text-mifc-bg font-extrabold text-xs transition-all active:scale-95">
+                                Save Player Profile
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- MIFC Milestone Badges -->
+                    <div class="lg:col-span-7 bg-mifc-card border border-mifc-border rounded-2xl p-5 space-y-3.5 shadow-lg">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-sm font-extrabold uppercase tracking-wider text-mifc-goldLight">MIFC Milestone Badges</h3>
+                            <span id="badges-summary-text" class="text-xs font-bold text-stone-300">0 / 6 Unlocked</span>
+                        </div>
+                        <div id="badges-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                            <!-- Badges injected by JS -->
+                        </div>
+                    </div>
+
+                    <!-- 60-Second Box Breathing (Pre-Game Nerves Reset) -->
+                    <div class="lg:col-span-5 bg-mifc-card border border-mifc-border rounded-2xl p-5 flex flex-col items-center justify-between text-center space-y-4 shadow-lg">
+                        <div class="w-full text-left">
+                            <h3 class="text-sm font-extrabold uppercase tracking-wider text-mifc-goldLight">60-Second Pre-Game Nerves Reset</h3>
+                            <p class="text-xs text-stone-300/80 mt-0.5">Pro-athlete Box Breathing (4s Inhale • 4s Hold • 4s Exhale • 4s Hold).</p>
+                        </div>
+                        <div class="py-4 flex flex-col items-center justify-center">
+                            <div id="breath-circle" class="w-28 h-28 rounded-full bg-gradient-to-br from-mifc-maroon to-mifc-gold/40 border-2 border-mifc-gold flex items-center justify-center shadow-lg">
+                                <span id="breath-label" class="text-xs font-extrabold uppercase tracking-wider text-white">Ready</span>
+                            </div>
+                        </div>
+                        <button id="btn-breath-toggle" onclick="toggleBreathing()" type="button"
+                            class="w-full min-h-[40px] rounded-xl bg-mifc-maroon hover:bg-mifc-maroonLight border border-mifc-gold/50 text-mifc-goldLight font-bold text-xs transition-all">
+                            Start Box Breathing
+                        </button>
+                    </div>
+
+                    <!-- Match-Day Prep Checklist -->
+                    <div class="lg:col-span-7 bg-mifc-card border border-mifc-border rounded-2xl p-5 space-y-3 shadow-lg">
+                        <h3 class="text-sm font-extrabold uppercase tracking-wider text-mifc-goldLight">Match-Day Prep Checklist</h3>
+                        <div id="match-checklist" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            <!-- Checklist injected by JS -->
+                        </div>
+                    </div>
+
+                    <!-- Post-Game 3-2-1 Reflection Journal -->
+                    <div class="lg:col-span-12 bg-mifc-card border border-mifc-border rounded-2xl p-5 space-y-4 shadow-lg">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                            <div>
+                                <h3 class="text-sm font-extrabold uppercase tracking-wider text-mifc-goldLight">Post-Game Reflection Journal</h3>
+                                <p class="text-xs text-stone-300/80">Log 2 wins and 1 thing to improve—then let your AI Coach build a 5-minute backyard fix!</p>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                            <div>
+                                <label class="block text-emerald-400 font-bold mb-1">2 Things I Did Well Today</label>
+                                <textarea id="ref-good" rows="2" class="w-full bg-mifc-bg border border-mifc-border focus:border-mifc-gold rounded-xl p-2.5 text-sm text-white outline-none" placeholder="e.g., Communicated loudly & tracked back on defense"></textarea>
+                            </div>
+                            <div>
+                                <label class="block text-mifc-goldLight font-bold mb-1">1 Thing I Want to Improve</label>
+                                <textarea id="ref-improve" rows="2" class="w-full bg-mifc-bg border border-mifc-border focus:border-mifc-gold rounded-xl p-2.5 text-sm text-white outline-none" placeholder="e.g., Receiving under pressure on my weak foot"></textarea>
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="saveReflection(false)" type="button"
+                                class="min-h-[38px] px-4 rounded-xl bg-mifc-surface hover:bg-mifc-maroon border border-mifc-border text-xs font-bold text-white transition-all">
+                                Save Reflection
+                            </button>
+                            <button onclick="saveReflection(true)" type="button"
+                                class="min-h-[38px] px-4 rounded-xl bg-mifc-gold hover:bg-mifc-goldLight text-mifc-bg text-xs font-extrabold transition-all">
+                                ✨ Save & Build My 5-Min AI Practice Fix
+                            </button>
+                        </div>
+                        <div id="reflection-list" class="space-y-2 pt-2 border-t border-mifc-border/60">
+                            <!-- Past reflections injected by JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================================ -->
+        <!-- VIEW 6: PARENTS (SIDELINE BEHAVIOR, CAR RIDE HOME & FUELING)     -->
+        <!-- ================================================================ -->
+        <section id="view-parents" class="hidden flex-1 overflow-y-auto bg-mifc-bg">
+            <div id="parents-content-root" class="max-w-7xl mx-auto px-4 sm:px-6 py-5 space-y-6">
+                <!-- Populated dynamically in English or Spanish -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==================== MOBILE BOTTOM TAB BAR (<1024px) ==================== -->
+    <nav id="mobile-bottom-nav" class="lg:hidden flex-none bg-mifc-surface/95 border-t border-mifc-border px-1.5 pt-1.5 pb-[max(0.4rem,env(safe-area-inset-bottom))] grid grid-cols-6 gap-0.5 z-30" aria-label="Mobile Navigation">
+        <!-- Populated by JS -->
+    </nav>
+
+    <!-- Subtle Toast Notification -->
+    <div id="toast" class="fixed bottom-20 lg:bottom-6 left-1/2 -translate-x-1/2 px-4 py-2 rounded-xl bg-mifc-maroon text-white border border-mifc-gold/70 text-xs font-semibold shadow-2xl opacity-0 pointer-events-none transition-all duration-300 z-50 flex items-center gap-2 whitespace-nowrap">
+        <span class="w-2 h-2 rounded-full bg-mifc-goldLight"></span>
+        <span id="toast-message">Saved</span>
+    </div>
+
+    <!-- ==================== APPLICATION LOGIC ==================== -->
+    <script>
+        // ============================================================
+        // 1. CONFIGURATION & PERSISTENT STATE
+        // ============================================================
+        const apiKey = ""; // Provided automatically at runtime
+        const GEMINI_MODEL = "gemini-3-flash-preview";
+        const STORAGE_KEY = "mifc_player_app_v2";
+
+        const APP_STATE = {
+            lang: 'en',             // 'en' | 'es'
+            mainTab: 'coach',       // 'coach' | 'playbook' | 'train' | 'quiz' | 'mygame' | 'parents'
+            coachMode: 'general',
+            coachSubTab: 'chat',    // 'chat' | 'diag'
+            playbookMode: 'systems',// 'systems' | 'positions'
+            trainPath: 'outfield',  // 'outfield' | 'gk'
+            activeTactic: 'high_press',
+            activePosition: 'cm8',
+            isGenerating: false,
+            chatHistory: [],
+            profile: {
+                name: 'MIFC Player',
+                format: '9v9',
+                position: '#8 Midfielder',
+                goal: 'Scan twice & use my weak foot'
+            },
+            records: {
+                rightJuggles: 0,
+                leftJuggles: 0,
+                altJuggles: 0,
+                wallPasses: 0,
+                gkCatches: 0
+            },
+            workoutsCompleted: 0,
+            quizzesPassed: 0,
+            checklist: {},
+            reflections: [],
+            badges: {
+                firstChat: false,
+                tacticsStudent: false,
+                backyardGrinder: false,
+                juggleClub: false,
+                quizWhiz: false,
+                reflectionPro: false
+            }
+        };
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return;
+                const saved = JSON.parse(raw);
+                if (saved.lang) APP_STATE.lang = saved.lang;
+                if (saved.profile) Object.assign(APP_STATE.profile, saved.profile);
+                if (saved.records) Object.assign(APP_STATE.records, saved.records);
+                if (typeof saved.workoutsCompleted === 'number') APP_STATE.workoutsCompleted = saved.workoutsCompleted;
+                if (typeof saved.quizzesPassed === 'number') APP_STATE.quizzesPassed = saved.quizzesPassed;
+                if (saved.checklist) APP_STATE.checklist = saved.checklist;
+                if (Array.isArray(saved.reflections)) APP_STATE.reflections = saved.reflections;
+                if (saved.badges) Object.assign(APP_STATE.badges, saved.badges);
+            } catch (e) { /* Ignore storage errors */ }
+        }
+
+        function persistState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                    lang: APP_STATE.lang,
+                    profile: APP_STATE.profile,
+                    records: APP_STATE.records,
+                    workoutsCompleted: APP_STATE.workoutsCompleted,
+                    quizzesPassed: APP_STATE.quizzesPassed,
+                    checklist: APP_STATE.checklist,
+                    reflections: APP_STATE.reflections.slice(0, 12),
+                    badges: APP_STATE.badges
+                }));
+            } catch (e) { /* Ignore storage errors */ }
+        }
+
+        // ============================================================
+        // 2. NAVIGATION, BILINGUAL STRINGS & PARENTS CONTENT
+        // ============================================================
+        const MAIN_TABS = [
+            { id: 'coach', label: 'AI Coach', labelEs: 'Coach IA', icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />' },
+            { id: 'playbook', label: 'Playbook', labelEs: 'Táctica', icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />' },
+            { id: 'train', label: 'Train', labelEs: 'Entrenar', icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />' },
+            { id: 'quiz', label: 'Soccer IQ', labelEs: 'Quiz IQ', icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />' },
+            { id: 'mygame', label: 'My Game', labelEs: 'Mi Juego', icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />' },
+            { id: 'parents', label: 'Parents', labelEs: 'Padres', icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />' }
+        ];
+
+        const UI_STRINGS = {
+            en: {
+                chatPlaceholder: "Ask anything: offside, high press role, goalkeeper tips, passing fix...",
+                send: "Send",
+                reset: "Reset",
+                pbHeading: "MIFC Tactical Playbook & Player Roles",
+                pbSub: "Learn how High Press, Mid Press, Low Block, Build-Up & Transitions work—and your exact job on the pitch.",
+                trainHeading: "10-Minute Backyard & Wall-Ball Hub",
+                trainSub: "Prop your phone up, hit Start, and get 1,000+ quality touches between team practices.",
+                outfieldPath: "Outfield Path",
+                gkPath: "🧤 Goalkeeper Path",
+                workoutsDone: "Workouts Done:",
+                gkBannerTitle: "Dedicated Goalkeeper Development Path",
+                gkBannerDesc: "Master the 4 GK pillars: Set Position & W-Grip Handling, Safe Low Collapse Diving, Angle Narrowing (1v1s), and Calm Distribution with your feet.",
+                quizHeading: "Soccer IQ & Beat-the-Ref Quiz",
+                quizSub: "Sharpen your rules, pressing triggers, goalkeeper IQ, and game decisions.",
+                qRules: "Rules & Offsides",
+                qPressing: "Pressing & Tactics",
+                qDecisions: "Read the Game",
+                qGk: "🧤 Goalkeeper IQ"
+            },
+            es: {
+                chatPlaceholder: "Pregunta lo que quieras: fuera de juego, presión alta, portero, pases...",
+                send: "Enviar",
+                reset: "Limpiar",
+                pbHeading: "Manual Táctico MIFC y Roles por Posición",
+                pbSub: "Aprende cómo funcionan la Presión Alta, Presión Media, Bloque Bajo, Salida y Transiciones—y tu rol exacto.",
+                trainHeading: "Centro de Entrenamiento en Casa (10 Min)",
+                trainSub: "Apoya tu teléfono, presiona Iniciar y suma más de 1,000 toques de calidad entre prácticas.",
+                outfieldPath: "Jugador de Campo",
+                gkPath: "🧤 Ruta Porteros",
+                workoutsDone: "Sesiones Hoy:",
+                gkBannerTitle: "Ruta de Desarrollo para Porteros (MIFC)",
+                gkBannerDesc: "Domina los 4 pilares del portero: Posición Base y Agarre en 'W', Caída Baja Segura, Achique de Ángulos (1v1) y Salida Calma con los Pies.",
+                quizHeading: "Quiz de Inteligencia Futbolística (IQ)",
+                quizSub: "Pon a prueba tus conocimientos de reglas, presión, portería y toma de decisiones.",
+                qRules: "Reglas y Offside",
+                qPressing: "Presión y Táctica",
+                qDecisions: "Lectura de Juego",
+                qGk: "🧤 Porteros IQ"
+            }
+        };
+
+        const PARENTS_CONTENT = {
+            en: {
+                title: "Mercer Island FC — Parent Sideline & Support Guide",
+                subtitle: "Helping our players love the game, build confidence, and stay fueled all season long.",
+                sidelineTitle: "1. Sideline Behavior (Let Kids Play & Coaches Coach)",
+                sidelineBadge: "MIFC Culture",
+                sidelineDo: [
+                    "<strong>Cheer effort, bravery & teamwork:</strong> Celebrate great passes, tracking back, and positive attitude—not just goals.",
+                    "<strong>Zero 'Joystick Coaching':</strong> Avoid shouting 'Kick it!', 'Pass!', or 'Shoot!'—kids learn Soccer IQ by solving problems themselves.",
+                    "<strong>Respect Referees:</strong> Many youth refs are teenagers learning too. Stay calm and model great sportsmanship.",
+                    "<strong>Keep Body Language Positive:</strong> Players check the sideline after mistakes. A smile or thumbs-up builds fearless players."
+                ],
+                carTitle: "2. The Car Ride Home (The Most Important 15 Minutes)",
+                carBadge: "Confidence Builder",
+                carGolden: "The Golden 6 Words: “I love watching you play.”",
+                carGoldenSub: "Wait until your child brings up the game first—avoid immediate play-by-play critiques in the car.",
+                carAskTitle: "Great Questions to Ask Instead:",
+                carAsk: [
+                    "“What was the most fun part of the game today?”",
+                    "“Was there a moment you felt really proud of?”",
+                    "“How did you feel about your effort and teamwork?”",
+                    "“Where do you want to grab a snack?”"
+                ],
+                carAvoidTitle: "Avoid Right After the Whistle:",
+                carAvoid: [
+                    "“Why didn't you pass to #9?”",
+                    "“You looked tired—why weren't you running faster?”",
+                    "“The referee missed so many calls today.”"
+                ],
+                fuelTitle: "3. Youth Soccer Fueling, Hydration & Sleep",
+                fuelBadge: "Match-Day Fuel",
+                fuelCards: [
+                    { when: "90–120 Mins Before Kick-Off", color: "text-emerald-400", tips: "Easy-to-digest carbs + light protein: banana with peanut butter, oatmeal, bagel, pasta, or turkey sandwich. Avoid heavy fried/greasy foods." },
+                    { when: "Half-Time & Between Tournament Games", color: "text-mifc-goldLight", tips: "Sip water or electrolyte drink early. Quick energy snacks: orange slices, pretzels, applesauce pouch, grapes, or a granola bar." },
+                    { when: "Post-Game Recovery (Within 45 Mins)", color: "text-sky-400", tips: "Refuel muscles with carbs + protein: chocolate milk, yogurt with berries, chicken wrap, or rice bowl—plus plenty of water." },
+                    { when: "Hydration & Sleep", color: "text-amber-400", tips: "Start hydrating the night before! Youth athletes need 9–11 hours of sleep before game days for sharp focus and injury prevention." }
+                ],
+                aiTitle: "Ask the MIFC AI Coach (Parent Questions)",
+                aiPrompts: [
+                    { label: "Helping after a tough loss", q: "I am a youth soccer parent. My child had a tough loss and feels discouraged. What should I say on the car ride home to build confidence?" },
+                    { label: "Tournament weekend snack plan", q: "I am a youth soccer parent. Give me a simple, kid-friendly fueling and hydration checklist for a 2-game Saturday tournament day." },
+                    { label: "Supporting without over-coaching", q: "I am a youth soccer parent. How can I cheer from the sideline in a way that builds my child's independence and Soccer IQ without joystick coaching?" }
+                ]
+            },
+            es: {
+                title: "Mercer Island FC — Guía para Padres y Familias",
+                subtitle: "Ayudando a nuestros jugadores a amar el fútbol, ganar confianza y alimentarse bien toda la temporada.",
+                sidelineTitle: "1. Comportamiento en la Banda (Deja Jugar y Deja Entrenar)",
+                sidelineBadge: "Cultura MIFC",
+                sidelineDo: [
+                    "<strong>Aplaude el esfuerzo y el trabajo en equipo:</strong> Celebra buenos pases, correr a defender y buena actitud—no solo los goles.",
+                    "<strong>Cero 'Control Remoto':</strong> Evita gritar '¡Patea!', '¡Pásala!' o '¡Tira!'—los niños desarrollan inteligencia de juego tomando sus propias decisiones.",
+                    "<strong>Respeta a los Árbitros:</strong> Muchos árbitros juveniles también están aprendiendo. Mantén la calma y sé un ejemplo deportivo.",
+                    "<strong>Lenguaje Corporal Positivo:</strong> Los niños miran a sus padres tras un error. Una sonrisa o pulgar arriba crea jugadores valientes."
+                ],
+                carTitle: "2. El Viaje de Regreso a Casa (Los 15 Minutos Clave)",
+                carBadge: "Confianza",
+                carGolden: "La Frase de Oro: “Me encanta verte jugar.”",
+                carGoldenSub: "Deja que tu hijo/a hable del partido primero—evita analizar errores inmediatamente en el auto.",
+                carAskTitle: "Excelentes Preguntas para Hacer:",
+                carAsk: [
+                    "“¿Cuál fue la parte más divertida del partido de hoy?”",
+                    "“¿Hubo algún momento del que te sentiste muy orgulloso/a?”",
+                    "“¿Cómo te sentiste con tu esfuerzo y tus compañeros?”",
+                    "“¿Qué te gustaría comer ahora?”"
+                ],
+                carAvoidTitle: "Evita Decir Justo al Terminar:",
+                carAvoid: [
+                    "“¿Por qué no le pasaste el balón al #9?”",
+                    "“Te veías cansado, ¿por qué no corriste más rápido?”",
+                    "“El árbitro se equivocó en todo hoy.”"
+                ],
+                fuelTitle: "3. Alimentación, Hidratación y Descanso",
+                fuelBadge: "Energía de Partido",
+                fuelCards: [
+                    { when: "90–120 Minutos Antes del Partido", color: "text-emerald-400", tips: "Carbohidratos ligeros + proteína suave: plátano con mantequilla de maní, avena, pasta, arroz o sándwich de pavo. Evita comidas grasosas o fritas." },
+                    { when: "Medio Tiempo y Entre Partidos de Torneo", color: "text-mifc-goldLight", tips: "Toma agua o bebida con electrolitos temprano. Snacks rápidos: gajos de naranja, pretzels, uvas, puré de manzana o barra de granola." },
+                    { when: "Recuperación Post-Partido (Antes de 45 Min)", color: "text-sky-400", tips: "Recarga músculos con carbohidratos + proteína: leche con chocolate, yogur con fruta, wrap de pollo o tazón de arroz + mucha agua." },
+                    { when: "Hidratación y Sueño", color: "text-amber-400", tips: "¡Empieza a hidratarte desde la noche anterior! Los atletas juveniles necesitan 9–11 horas de sueño para concentrarse y prevenir lesiones." }
+                ],
+                aiTitle: "Pregunta al Coach IA de MIFC (Para Padres)",
+                aiPrompts: [
+                    { label: "Apoyar tras una derrota difícil", q: "Soy padre/madre de fútbol juvenil. Mi hijo tuvo una derrota difícil y está desanimado. ¿Qué debo decirle en el viaje de regreso a casa para fortalecer su confianza?" },
+                    { label: "Plan de snacks para torneo", q: "Soy padre/madre de fútbol juvenil. Dame una lista sencilla de alimentación e hidratación para un sábado de torneo con 2 partidos." },
+                    { label: "Animar sin dar instrucciones", q: "Soy padre/madre de fútbol juvenil. ¿Cómo puedo animar desde la banda para desarrollar la confianza y toma de decisiones de mi hijo sin dar órdenes?" }
+                ]
+            }
+        };
+
+        // ============================================================
+        // 3. AI COACH MODULES (11 AREAS INCLUDING GOALKEEPING)
+        // ============================================================
+        const COACH_MODES = {
+            general: {
+                id: 'general', label: 'Ask Anything & Rules', isGeneral: true,
+                subtitle: 'Offsides, formations, rules & Soccer IQ',
+                ytQuery: 'youth soccer offside rule formations explained simply',
+                welcome: "Welcome to the **Mercer Island FC Player App**! Ask me **anything** about soccer—offsides, formations, your position, high press triggers, goalkeeping, or how to fix a skill!",
+                quickPrompts: ["Explain offside simply", "How does a 4-3-3 work?", "7v7 build-out line rule", "How to bounce back from a mistake"],
+                checkpoints: [
+                    { title: "Offside Rule Made Simple", cue: "You can't be closer to the goal line than the ball AND the 2nd-last defender when your teammate passes (unless in your own half or on a throw-in/corner).", prompt: "Explain the offside rule in soccer in a fun, kid-friendly way with an on-the-pitch example and a tip to stay onside." },
+                    { title: "Formations (7v7, 9v9, 11v11)", cue: "Read numbers back-to-front (excluding GK): 2-3-1 in 7v7, 3-2-3 in 9v9, 4-3-3 or 4-4-2 in 11v11.", prompt: "Explain how youth soccer formations work for 7v7, 9v9, and 11v11 and how players stay connected in triangles." },
+                    { title: "Restarts, Free Kicks & Throw-Ins", cue: "Keep both feet grounded on throw-ins; know direct vs. indirect free kicks, corners, and goal kicks.", prompt: "Explain the main soccer restart rules (throw-ins, goal kicks, corners, direct vs indirect free kicks) simply for a youth player." },
+                    { title: "Handballs, Fouls & Fair Play", cue: "Natural arm positions vs. making your body unnaturally bigger, clean tackles, and yellow/red cards.", prompt: "Explain soccer fouls, handballs, and cards in a clear, kid-friendly way." }
+                ]
+            },
+            short: {
+                id: 'short', label: 'Short Passing', subtitle: 'Inside-foot push pass (5–15m)',
+                ytQuery: 'soccer short passing inside foot biomechanics slow motion',
+                welcome: "Let's sharpen your **Short Passing**! Ask about plant foot alignment, locking your ankle, or stopping bobbling passes.",
+                quickPrompts: ["Fix bobbling passes", "How to disguise a pass", "Pre-scanning before receiving", "2-min wall-ball passing fix"],
+                checkpoints: [
+                    { title: "Pre-Scan & Open Hips", cue: "Check over your shoulder twice before the ball arrives so you already know your next pass.", prompt: "Give a youth player a Key Cue, Why It Matters, and Quick Practice Fix for pre-scanning before short passes." },
+                    { title: "Plant Foot Pointing at Target", cue: "Plant 15–20cm beside the ball with toes aimed straight at your teammate.", prompt: "A player's short passes drift off-target because of plant foot alignment. Give a Key Cue, Why It Matters, and Quick Practice Fix." },
+                    { title: "Locked Ankle & Mid-Ball Contact", cue: "Turn hip 90°, lock ankle firm (toes slightly up), and strike the middle equator so it rolls flat.", prompt: "A player's short ground passes keep bouncing and bobbling. Give a Key Cue, Why It Matters, and Quick Practice Fix." }
+                ]
+            },
+            long: {
+                id: 'long', label: 'Long Passing', subtitle: 'Driven & lofted switches (25–50m)',
+                ytQuery: 'soccer long passing driven lofted technique slow motion',
+                welcome: "Ready to switch the point of attack? Ask about **Long Passing** approach angle, trunk lean, or getting clean backspin.",
+                quickPrompts: ["Stop slicing long balls", "Driven vs lofted trunk lean", "Add distance effortlessly", "Switch of play drill"],
+                checkpoints: [
+                    { title: "30–45° Angled Approach", cue: "Approach at an angle so your hips can swing freely through the ball.", prompt: "A player approaches too straight on long passes. Give a Key Cue, Why It Matters, and Quick Practice Fix." },
+                    { title: "Trunk Lean (Loft vs. Driven)", cue: "Lean slightly back and away for loft; keep chest closer over the ball for a flat driven ping.", prompt: "A player balloons their long passes too high. Give a Key Cue, Why It Matters, and Quick Practice Fix." },
+                    { title: "Lower-Third Instep Contact", cue: "Strike the lower third with the hard instep bone and sweep cleanly across your body.", prompt: "A player keeps slicing or topping long passes. Give a Key Cue, Why It Matters, and Quick Practice Fix." }
+                ]
+            },
+            shooting: {
+                id: 'shooting', label: 'Shooting', subtitle: 'Laces power & calm placement',
+                ytQuery: 'soccer shooting laces instep strike slow motion',
+                welcome: "Let's score more goals! Ask about keeping **Shooting** strikes low, hitting with your laces, or finishing calmly 1v1.",
+                quickPrompts: ["Stop shooting over the bar", "Hit harder with laces", "Calm 1v1 finishing vs GK", "Weak-foot shooting tip"],
+                checkpoints: [
+                    { title: "Chest Over the Ball", cue: "Keep your torso slightly forward over the ball at impact to stop skying shots over the crossbar.", prompt: "A player keeps blazing shots over the crossbar. Give a Key Cue, Why It Matters, and Quick Practice Fix." },
+                    { title: "Locked Laces (Toes Down)", cue: "Point toes straight down and strike cleanly through the middle with the hard laces bone.", prompt: "A player slices laces shots or hits their toes. Give a Key Cue, Why It Matters, and Quick Practice Fix." },
+                    { title: "Land on the Kicking Foot", cue: "Drive forward through the strike and hop-land on your striking foot for clean power.", prompt: "A player stops their momentum when shooting instead of landing on their kicking foot. Give a Key Cue, Why It Matters, and Quick Practice Fix." }
+                ]
+            },
+            touch: {
+                id: 'touch', label: 'First Touch', subtitle: 'Half-turn & cushioned control',
+                ytQuery: 'soccer first touch receiving back foot cushion slow motion',
+                welcome: "Your **First Touch** sets up everything! Ask about cushioning hard passes, receiving on the back foot, or controlling aerial balls.",
+                quickPrompts: ["Stop ball bouncing off foot", "Receive on the back foot", "Control high balls", "First touch out of feet"],
+                checkpoints: [
+                    { title: "Open 45° Half-Turn", cue: "Angle hips side-on so you receive across your body on the back foot and see forward.", prompt: "A player always receives with their back to goal. Give a Key Cue, Why It Matters, and Quick Practice Fix." },
+                    { title: "Soft Ankle Cushion", cue: "Withdraw your foot slightly on contact—like catching an egg—to absorb pass speed.", prompt: "Firm passes keep bouncing too far away from a player's foot. Give a Key Cue, Why It Matters, and Quick Practice Fix." },
+                    { title: "Directional Set Into Space", cue: "Guide the ball 1 yard into your next lane—never stuck dead under your feet.", prompt: "A player's first touch gets trapped right under their feet. Give a Key Cue, Why It Matters, and Quick Practice Fix." }
+                ]
+            },
+            dribbling: {
+                id: 'dribbling', label: 'Dribbling & 1v1', subtitle: 'Body feints, close control & burst',
+                ytQuery: 'soccer 1v1 dribbling body feint change of direction slow motion',
+                welcome: "Time to be fearless in **1v1s**! Ask about selling a body feint, explosive first-step acceleration, or shielding the ball.",
+                quickPrompts: ["How to sell a body feint", "Best 1v1 move for wingers", "Keep ball close at speed", "Shielding under pressure"],
+                checkpoints: [
+                    { title: "Low Center of Mass", cue: "Drop your hips and flex knees before the defender so you can cut explosively.", prompt: "A player runs too upright when dribbling 1v1. Give a Key Cue, Why It Matters, and Quick Practice Fix." },
+                    { title: "Full Shoulder & Hip Drop", cue: "Sell the feint with your whole torso—not just a foot wiggle—then exit diagonally with your pinky toe.", prompt: "Defenders don't bite on a player's feints. Give a Key Cue, Why It Matters, and Quick Practice Fix." }
+                ]
+            },
+            defending: {
+                id: 'defending', label: 'Defending 1v1', subtitle: 'Jockeying, channeling & patience',
+                ytQuery: 'soccer 1v1 defending jockeying footwork slow motion',
+                welcome: "Great defenders stay calm and patient! Ask about **1v1 Defending**, jockeying footwork, or stopping fast wingers.",
+                quickPrompts: ["Stop diving in too early", "Force a winger wide", "Better jockey footwork", "When to step in and tackle"],
+                checkpoints: [
+                    { title: "Fast Close, Slow Arrival", cue: "Sprint while the pass travels, then chop steps 2 yards away so you arrive balanced.", prompt: "A defender sprints full speed into attackers and gets bypassed easily. Give a Key Cue, Why It Matters, and Quick Practice Fix." },
+                    { title: "45° Side-On Stance", cue: "Never stand flat and square; angle your body 45° to channel the attacker toward the touchline.", prompt: "A defender gets caught square in 1v1s. Give a Key Cue, Why It Matters, and Quick Practice Fix." }
+                ]
+            },
+            high_press: {
+                id: 'high_press', label: 'High Press', isTactical: true, subtitle: 'Attacking-third pressing & triggers',
+                ytQuery: 'soccer high press pressing triggers tactical analysis',
+                welcome: "Let's hunt the ball as a team! Ask about **High Press** triggers, curved cover-shadow runs, or check the **Playbook** tab for every position's exact role.",
+                quickPrompts: ["Top 3 high press triggers", "How to use a cover shadow", "Striker role in high press", "Stopping passes through the middle"],
+                checkpoints: [
+                    { title: "Trigger: Back-Pass or Loose Touch", cue: "Explode forward the instant the opponent plays backwards to a CB/GK or takes a bouncing touch.", prompt: "Our team reacts too late to back-passes in a high press. Give a Key Tactical Cue, Why It Matters, and Quick Fix." },
+                    { title: "Curved Run & Cover Shadow", cue: "Arc your run inside-to-out so your shadow blocks the central midfielder while forcing play wide.", prompt: "Forwards run straight at the center-back in a high press and get played through the middle. Give a Key Tactical Cue, Why It Matters, and Quick Fix." },
+                    { title: "Back-Line Squeeze", cue: "Midfield and defenders step up together within 25 yards so there are no huge gaps behind the press.", prompt: "Our front three press high but our midfield and back line stay too deep. Give a Key Tactical Cue, Why It Matters, and Quick Fix." }
+                ]
+            },
+            mid_press: {
+                id: 'mid_press', label: 'Mid Press', isTactical: true, subtitle: 'Mid-block compactness & wide traps',
+                ytQuery: 'soccer mid block pressing traps triggers tactical analysis',
+                welcome: "Smart teams control the middle! Ask about **Mid Press** compactness, setting wide sideline traps, or shifting together.",
+                quickPrompts: ["Setting a wide pressing trap", "When to jump vs hold shape", "Far-side winger tuck-in", "Countering after winning the ball"],
+                checkpoints: [
+                    { title: "Protect Central Lanes First", cue: "Screen the opponent's #6 and force passes sideways into wide trap zones.", prompt: "Opponents keep passing right through our central midfield in a mid-block. Give a Key Tactical Cue, Why It Matters, and Quick Fix." },
+                    { title: "Trigger: Slow or Square Pass", cue: "Jump together while a slow lateral pass is traveling so you arrive on their first touch.", prompt: "Players wait until the opponent controls a square pass before stepping out. Give a Key Tactical Cue, Why It Matters, and Quick Fix." }
+                ]
+            },
+            low_block: {
+                id: 'low_block', label: 'Low Block', isTactical: true, subtitle: 'Deep shape, Zone 14 & box triggers',
+                ytQuery: 'soccer low block defending triggers tactical analysis',
+                welcome: "Protect the goal like a fortress! Ask about **Low Block** spacing, defending Zone 14, or squeezing up on back-passes.",
+                quickPrompts: ["Defending Zone 14", "When to squeeze up together", "Stopping crosses & cutbacks", "Counter-attacking from low block"],
+                checkpoints: [
+                    { title: "Lock Down Zone 14", cue: "Keep tight 8–10yd gaps between midfield and defense to deny passes at the top of the box.", prompt: "Attackers keep finding space between our midfield and defenders in a low block. Give a Key Tactical Cue, Why It Matters, and Quick Fix." },
+                    { title: "Trigger: Back-Pass Collective Squeeze", cue: "Push the whole team up 5–10 yards in unison whenever the ball goes backwards.", prompt: "Our team stays pinned inside our penalty box even when the opponent passes backwards. Give a Key Tactical Cue, Why It Matters, and Quick Fix." },
+                    { title: "Goal-Side Marking & Cutbacks", cue: "Stay goal-side on box runners while midfielders track late arrivals at the penalty spot.", prompt: "Late runners keep scoring off cutbacks against our low block. Give a Key Tactical Cue, Why It Matters, and Quick Fix." }
+                ]
+            },
+            goalkeeping: {
+                id: 'goalkeeping', label: '🧤 Goalkeeping', subtitle: 'Set position, W-grip, diving & distribution',
+                ytQuery: 'youth soccer goalkeeper set position w grip diving technique slow motion',
+                welcome: "Welcome to the **MIFC Goalkeeper Union**! Ask about set position, W-grip catching, safe low collapse dives, 1v1 angle narrowing, or playing out from the back.",
+                quickPrompts: ["Perfect GK set position", "Stop spilling shots (W-grip)", "How to dive safely low", "1v1 vs striker angle tip"],
+                checkpoints: [
+                    { title: "Set Position & Timing", cue: "Feet shoulder-width, knees soft, hands forward at waist height—pause and get set right before the striker shoots.", prompt: "A youth goalkeeper is still moving when the shot is struck and gets caught off-balance. Give a Key Goalkeeper Cue, Why It Matters, and Quick Practice Fix." },
+                    { title: "W-Grip & Contour Catching", cue: "Form a 'W' behind the ball with thumbs and index fingers, elbows slightly bent to cushion firm shots cleanly.", prompt: "A goalkeeper keeps spilling shots back into the danger zone instead of catching cleanly. Give a Key Goalkeeper Cue, Why It Matters, and Quick Practice Fix." },
+                    { title: "Low Collapse Dive (Step-Drop-Attack)", cue: "Take a positive diagonal step forward toward the ball, collapse smoothly onto your side/hip—never land flat on knees or elbows.", prompt: "A young goalkeeper is hesitant to dive or falls backwards when diving low. Give a Key Goalkeeper Cue, Why It Matters, and Quick Practice Fix." },
+                    { title: "Angle Narrowing & Sweeper-Keeper", cue: "Step off your line along the ball-to-goal center line to shrink the net, and stay ready to sweep long balls behind defenders.", prompt: "A goalkeeper stays glued to their goal line on 1v1 breakaways and through-balls. Give a Key Goalkeeper Cue, Why It Matters, and Quick Practice Fix." }
+                ]
+            }
+        };
+
+        // ============================================================
+        // 4. PLAYBOOK DATA: 6 TEAM SYSTEMS + 8 POSITIONS
+        // ============================================================
+        const TEAM_TACTICS = [
+            {
+                id: 'high_press',
+                name: 'High Press',
+                badge: 'Attacking Third',
+                summary: 'Win the ball high near the opponent\'s penalty box to create instant scoring chances before they can build up.',
+                triggers: ['Back-pass to GK or Center Back', 'Slow, bouncing, or heavy first touch', 'Pass out to a Fullback pinned near the touchline', 'Midfielder receiving facing their own goal'],
+                roles: [
+                    { pos: 'Striker', job: 'Curved inside-to-out pressing run to cut off the switch and force play to one side.' },
+                    { pos: 'Winger', job: 'Ball-side winger jumps the fullback on the pass; far-side winger tucks inside to block central lanes.' },
+                    { pos: '#10 Playmaker', job: 'Shadows the opponent\'s #6 holding midfielder so they cannot play through the middle.' },
+                    { pos: '#8 Midfielder', job: 'Steps up tightly behind the front press to win second balls and lock off short passes.' },
+                    { pos: '#6 Holding Mid', job: 'Reads danger, screens the striker, and communicates left/right shifts.' },
+                    { pos: 'Fullback', job: 'Pushes high on ball-side to trap the winger; far-side fullback tucks in as a 3rd defender.' },
+                    { pos: 'Center Back', job: 'Squeezes up near halfway to keep the team compact (25–30yds) and stays ready to track long balls.' },
+                    { pos: 'Goalkeeper', job: 'Plays high near the edge of the penalty box as a Sweeper-Keeper to clear balls over the top.' }
+                ],
+                svg: `
+                    <svg viewBox="0 0 320 200" class="w-full h-auto rounded-xl border border-mifc-border bg-emerald-950">
+                        <rect x="8" y="8" width="304" height="184" fill="#14532d" stroke="#86efac" stroke-opacity="0.4" stroke-width="1.5" rx="6"/>
+                        <line x1="160" y1="8" x2="160" y2="192" stroke="#86efac" stroke-opacity="0.35" stroke-width="1.2"/>
+                        <circle cx="160" cy="100" r="24" fill="none" stroke="#86efac" stroke-opacity="0.35" stroke-width="1.2"/>
+                        <rect x="8" y="54" width="44" height="92" fill="none" stroke="#86efac" stroke-opacity="0.4" stroke-width="1.2"/>
+                        <rect x="268" y="54" width="44" height="92" fill="none" stroke="#86efac" stroke-opacity="0.4" stroke-width="1.2"/>
+                        <rect x="200" y="10" width="110" height="180" fill="#D4AF37" fill-opacity="0.16" rx="4"/>
+                        <text x="255" y="24" text-anchor="middle" fill="#F0C75E" font-size="9" font-weight="800">PRESSING ZONE</text>
+                        <!-- Opponents (white) -->
+                        <circle cx="296" cy="100" r="6" fill="#e5e7eb"/><circle cx="262" cy="70" r="6" fill="#e5e7eb"/><circle cx="262" cy="130" r="6" fill="#e5e7eb"/><circle cx="230" cy="30" r="6" fill="#e5e7eb"/>
+                        <!-- Curved pressing arrow -->
+                        <path d="M210 96 Q235 80 256 72" fill="none" stroke="#F0C75E" stroke-width="2" stroke-dasharray="4 3"/>
+                        <path d="M202 44 L224 33" fill="none" stroke="#F0C75E" stroke-width="2"/>
+                        <!-- MIFC players (maroon + gold stroke) -->
+                        <circle cx="206" cy="98" r="7" fill="#6D1D3A" stroke="#F0C75E" stroke-width="1.8"/><text x="206" y="101" text-anchor="middle" fill="#fff" font-size="7" font-weight="800">9</text>
+                        <circle cx="198" cy="46" r="7" fill="#6D1D3A" stroke="#F0C75E" stroke-width="1.8"/><text x="198" y="49" text-anchor="middle" fill="#fff" font-size="7" font-weight="800">11</text>
+                        <circle cx="195" cy="135" r="7" fill="#6D1D3A" stroke="#F0C75E" stroke-width="1.8"/><text x="195" y="138" text-anchor="middle" fill="#fff" font-size="7" font-weight="800">7</text>
+                        <circle cx="166" cy="82" r="7" fill="#6D1D3A" stroke="#F0C75E" stroke-width="1.8"/><text x="166" y="85" text-anchor="middle" fill="#fff" font-size="7" font-weight="800">10</text>
+                        <circle cx="155" cy="120" r="7" fill="#6D1D3A" stroke="#F0C75E" stroke-width="1.8"/><text x="155" y="123" text-anchor="middle" fill="#fff" font-size="7" font-weight="800">8</text>
+                        <circle cx="122" cy="74" r="7" fill="#6D1D3A" stroke="#F0C75E" stroke-width="1.8"/><text x="122" y="77" text-anchor="middle" fill="#fff" font-size="7" font-weight="800">4</text>
+                        <circle cx="122" cy="126" r="7" fill="#6D1D3A" stroke="#F0C75E" stroke-width="1.8"/><text x="122" y="129" text-anchor="middle" fill="#fff" font-size="7" font-weight="800">5</text>
+                        <circle cx="58" cy="100" r="7" fill="#D4AF37" stroke="#fff" stroke-width="1.5"/><text x="58" y="103" text-anchor="middle" fill="#12070C" font-size="7" font-weight="900">GK</text>
+                    </svg>`
+            },
+            {
+                id: 'mid_press',
+                name: 'Mid Press',
+                badge: 'Middle Third',
+                summary: 'Stay compact in the middle of the field, protect central lanes, and spring a fast 3-player trap when the ball goes wide.',
+                triggers: ['Slow lateral/square pass across midfield', 'Pass pushed into the wide sideline channel', 'Opponent takes eyes down to control a bouncing ball'],
+                roles: [
+                    { pos: 'Striker', job: 'Screens the opponent\'s #6 holding midfielder and steers center-backs toward one sideline.' },
+                    { pos: 'Winger', job: 'Stays tucked narrow to protect half-spaces; explodes out to press when ball goes wide.' },
+                    { pos: '#10 Playmaker', job: 'Closes central passing pockets and launches the counter immediately on turnovers.' },
+                    { pos: '#8 Midfielder', job: 'Shifts horizontally as a unit and swarms the wide trap to block the inside return pass.' },
+                    { pos: '#6 Holding Mid', job: 'Anchors the center circle, guards the space behind #8/#10, and directs shifting.' },
+                    { pos: 'Fullback', job: 'Stays tight to opposing winger and steps forward to lock the sideline trap.' },
+                    { pos: 'Center Back', job: 'Holds a disciplined line just behind midfield and communicates runners in behind.' },
+                    { pos: 'Goalkeeper', job: 'Commands compactness ("Step up!" / "Slide left!") and watches through-balls.' }
+                ],
+                svg: `
+                    <svg viewBox="0 0 320 200" class="w-full h-auto rounded-xl border border-mifc-border bg-emerald-950">
+                        <rect x="8" y="8" width="304" height="184" fill="#14532d" stroke="#86efac" stroke-opacity="0.4" stroke-width="1.5" rx="6"/>
+                        <line x1="160" y1="8" x2="160" y2="192" stroke="#86efac" stroke-opacity="0.35" stroke-width="1.2"/>
+                        <circle cx="160" cy="100" r="24" fill="none" stroke="#86efac" stroke-opacity="0.35" stroke-width="1.2"/>
+                        <rect x="105" y="10" width="110" height="180" fill="#D4AF37" fill-opacity="0.16" rx="4"/>
+                        <text x="160" y="24" text-anchor="middle" fill="#F0C75E" font-size="9" font-weight="800">MID-BLOCK TRAP</text>
+                        <circle cx="176" cy="36" r="18" fill="#ef4444" fill-opacity="0.22" stroke="#fca5a5" stroke-dasharray="3 2"/>
+                        <circle cx="176" cy="36" r="5" fill="#e5e7eb"/>
+                        <!-- MIFC compact 2 lines -->
+                        <circle cx="182" cy="86" r="7" fill="#6D1D3A" stroke="#F0C75E" stroke-width="1.8"/><text x="182" y="89" text-anchor="middle" fill="#fff" font-size="7" font-weight="800">9</text>
+                        <circle cx="154" cy="52" r="7" fill="#6D1D3A" stroke="#F0C75E" stroke-width="1.8"/><text x="154" y="55" text-anchor="middle" fill="#fff" font-size="7" font-weight="800">11</text>
+                        <circle cx="148" cy="92" r="7" fill="#6D1D3A" stroke="#F0C75E" stroke-width="1.8"/><text x="148" y="95" text-anchor="middle" fill="#fff" font-size="7" font-weight="800">8</text>
+                        <circle cx="146" cy="128" r="7" fill="#6D1D3A" stroke="#F0C75E" stroke-width="1.8"/><text x="146" y="131" text-anchor="middle" fill="#fff" font-size="7" font-weight="800">6</text>
+                        <circle cx="110" cy="58" r="7" fill="#6D1D3A" stroke="#F0C75E" stroke-width="1.8"/><text x="110" y="61" text-anchor="middle" fill="#fff" font-size="7" font-weight="800">3</text>
+                        <circle cx="106" cy="96" r="7" fill="#6D1D3A" stroke="#F0C75E" stroke-width="1.8"/><text x="106" y="99" text-anchor="middle" fill="#fff" font-size="7" font-weight="800">4</text>
+                        <circle cx="106" cy="134" r="7" fill="#6D1D3A" stroke="#F0C75E" stroke-width="1.8"/><text x="106" y="137" text-anchor="middle" fill="#fff" font-size="7" font-weight="800">5</text>
+                        <circle cx="38" cy="100" r="7" fill="#D4AF37" stroke="#fff" stroke-width="1.5"/><text x="38" y="103" text-anchor="middle" fill="#12070C" font-size="7" font-weight="900">GK</text>
+                    </svg>`
+            },
+            {
+                id: 'low_block',
+                name: 'Low Block',
+                badge: 'Defensive Third',
+                summary: 'Protect the penalty box and Zone 14 with two tight lines, block crosses, and spring fast counter-attacks.',
+                triggers: ['Back-pass by opponent → ENTIRE team squeezes up 5–10 yards!', 'Heavy touch near penalty arc → Nearest player steps out with cover', 'Wide isolation → Double-team to block the cross'],
+                roles: [
+                    { pos: 'Striker', job: 'Stays near halfway as the counter-attack outlet while screening backward switches.' },
+                    { pos: 'Winger', job: 'Tracks opposing fullbacks all the way back to help double-team wide threats.' },
+                    { pos: '#10 Playmaker', job: 'Protects Zone 14 (top of the box) and connects the first outlet pass on turnovers.' },
+                    { pos: '#8 Midfielder', job: 'Stays 8–10yds ahead of center-backs and tracks late midfield runners into the box.' },
+                    { pos: '#6 Holding Mid', job: 'Locks down the penalty arc (Zone 14) and clears cutbacks.' },
+                    { pos: 'Fullback', job: 'Closes down wide crossers with a low side-on stance; far-side fullback protects the back post.' },
+                    { pos: 'Center Back', job: 'Stays touch-tight and goal-side on strikers, winning aerial duels and clearing danger.' },
+                    { pos: 'Goalkeeper', job: 'Owns the 6-yard box, claims high crosses cleanly, and organizes every marker.' }
+                ],
+                svg: `
+                    <svg viewBox="0 0 320 200" class="w-full h-auto rounded-xl border border-mifc-border bg-emerald-950">
+                        <rect x="8" y="8" width="304" height="184" fill="#14532d" stroke="#86efac" stroke-opacity="0.4" stroke-width="1.5" rx="6"/>
+                        <rect x="8" y="54" width="44" height="92" fill="none" stroke="#86efac" stroke-opacity="0.45" stroke-width="1.2"/>
+                        <rect x="52" y="66" width="34" height="68" fill="#ef4444" fill-opacity="0.22" stroke="#fca5a5" stroke-dasharray="3 2"/>
+                        <text x="69" y="103" text-anchor="middle" fill="#fecaca" font-size="8" font-weight="800">Z14</text>
+                        <rect x="12" y="14" width="96" height="172" fill="#D4AF37" fill-opacity="0.12" rx="4"/>
+                        <text x="60" y="26" text-anchor="middle" fill="#F0C75E" font-size="9" font-weight="800">LOW BLOCK</text>
+                        <!-- Two tight defensive banks -->
+                        <circle cx="24" cy="100" r="7" fill="#D4AF37" stroke="#fff" stroke-width="1.5"/><text x="24" y="103" text-anchor="middle" fill="#12070C" font-size="7" font-weight="900">GK</text>
+                        <circle cx="56" cy="52" r="7" fill="#6D1D3A" stroke="#F0C75E" stroke-width="1.8"/><text x="56" y="55" text-anchor="middle" fill="#fff" font-size="7" font-weight="800">3</text>
+                        <circle cx="54" cy="84" r="7" fill="#6D1D3A" stroke="#F0C75E" stroke-width="1.8"/><text x="54" y="87" text-anchor="middle" fill="#fff" font-size="7" font-weight="800">4</text>
+                        <circle cx="54" cy="116" r="7" fill="#6D1D3A" stroke="#F0C75E" stroke-width="1.8"/><text x="54" y="119" text-anchor="middle" fill="#fff" font-size="7" font-weight="800">5</text>
+                        <circle cx="56" cy="148" r="7" fill="#6D1D3A" stroke="#F0C75E" stroke-width="1.8"/><text x="56" y="151" text-anchor="middle" fill="#fff" font-size="7" font-weight="800">2</text>
+                        <circle cx="92" cy="64" r="7" fill="#6D1D3A" stroke="#F0C75E" stroke-width="1.8"/><text x="92" y="67" text-anchor="middle" fill="#fff" font-size="7" font-weight="800">11</text>
+                        <circle cx="88" cy="100" r="7" fill="#6D1D3A" stroke="#F0C75E" stroke-width="1.8"/><text x="88" y="103" text-anchor="middle" fill="#fff" font-size="7" font-weight="800">6</text>
+                        <circle cx="92" cy="136" r="7" fill="#6D1D3A" stroke="#F0C75E" stroke-width="1.8"/><text x="92" y="139" text-anchor="middle" fill="#fff" font-size="7" font-weight="800">8</text>
+                        <circle cx="152" cy="100" r="7" fill="#6D1D3A" stroke="#F0C75E" stroke-width="1.8"/><text x="152" y="103" text-anchor="middle" fill="#fff" font-size="7" font-weight="800">9</text>
+                    </svg>`
+            },
+            {
+                id: 'buildup',
+                name: 'Build-Up from Back',
+                badge: 'In Possession',
+                summary: 'Stay calm under pressure, create wide triangles, and break the opponent\'s first line of press with crisp passes.',
+                triggers: ['Goal kick or GK catch → Spread wide immediately!', 'Opponent presses one side → Bounce to #6/GK and switch wide'],
+                roles: [
+                    { pos: 'Goalkeeper', job: 'Acts as an extra field player—calm first touch, open body shape, find the free teammate.' },
+                    { pos: 'Center Back', job: 'Splits wide near the corners of the penalty box to stretch the opposing striker.' },
+                    { pos: 'Fullback', job: 'Gets wide and slightly higher on the touchline with open hips facing upfield.' },
+                    { pos: '#6 Holding Mid', job: 'Shows in the central pocket at an angle—scan twice, play 1-2 touch or turn forward.' },
+                    { pos: '#8 Midfielder', job: 'Finds space between opponent midfield and defenders to break lines.' },
+                    { pos: '#10 Playmaker', job: 'Floats into the half-space pocket to receive on the half-turn.' },
+                    { pos: 'Winger', job: 'Hugs the touchline high and wide to stretch the field and threaten runs in behind.' },
+                    { pos: 'Striker', job: 'Pins the opposing center-backs deep to create space for midfielders.' }
+                ],
+                svg: `
+                    <svg viewBox="0 0 320 200" class="w-full h-auto rounded-xl border border-mifc-border bg-emerald-950">
+                        <rect x="8" y="8" width="304" height="184" fill="#14532d" stroke="#86efac" stroke-opacity="0.4" stroke-width="1.5" rx="6"/>
+                        <rect x="8" y="54" width="44" height="92" fill="none" stroke="#86efac" stroke-opacity="0.45" stroke-width="1.2"/>
+                        <!-- Passing triangles -->
+                        <path d="M28 100 L66 56 L112 96 Z" fill="#D4AF37" fill-opacity="0.16" stroke="#F0C75E" stroke-dasharray="4 3"/>
+                        <path d="M66 56 L122 26 L168 62" fill="none" stroke="#F0C75E" stroke-width="1.8"/>
+                        <circle cx="28" cy="100" r="7" fill="#D4AF37" stroke="#fff" stroke-width="1.5"/><text x="28" y="103" text-anchor="middle" fill="#12070C" font-size="7" font-weight="900">GK</text>
+                        <circle cx="66" cy="56" r="7" fill="#6D1D3A" stroke="#F0C75E" stroke-width="1.8"/><text x="66" y="59" text-anchor="middle" fill="#fff" font-size="7" font-weight="800">4</text>
+                        <circle cx="66" cy="144" r="7" fill="#6D1D3A" stroke="#F0C75E" stroke-width="1.8"/><text x="66" y="147" text-anchor="middle" fill="#fff" font-size="7" font-weight="800">5</text>
+                        <circle cx="112" cy="96" r="7" fill="#6D1D3A" stroke="#F0C75E" stroke-width="1.8"/><text x="112" y="99" text-anchor="middle" fill="#fff" font-size="7" font-weight="800">6</text>
+                        <circle cx="122" cy="26" r="7" fill="#6D1D3A" stroke="#F0C75E" stroke-width="1.8"/><text x="122" y="29" text-anchor="middle" fill="#fff" font-size="7" font-weight="800">3</text>
+                        <circle cx="168" cy="62" r="7" fill="#6D1D3A" stroke="#F0C75E" stroke-width="1.8"/><text x="168" y="65" text-anchor="middle" fill="#fff" font-size="7" font-weight="800">8</text>
+                        <circle cx="220" cy="36" r="7" fill="#6D1D3A" stroke="#F0C75E" stroke-width="1.8"/><text x="220" y="39" text-anchor="middle" fill="#fff" font-size="7" font-weight="800">11</text>
+                        <circle cx="235" cy="100" r="7" fill="#6D1D3A" stroke="#F0C75E" stroke-width="1.8"/><text x="235" y="103" text-anchor="middle" fill="#fff" font-size="7" font-weight="800">9</text>
+                    </svg>`
+            },
+            {
+                id: 'att_trans',
+                name: 'Attacking Transition',
+                badge: 'Win Ball → Go!',
+                summary: 'The golden 5 seconds right after winning the ball—look forward first before the opponent can get organized!',
+                triggers: ['Clean interception or tackle', 'GK clean catch → Quick bowl/throw to breaking winger'],
+                roles: [
+                    { pos: 'Striker', job: 'Makes an immediate diagonal sprint behind the defense to stretch the pitch.' },
+                    { pos: 'Winger', job: 'Sprints wide into open lanes at full speed—give the ball carrier two forward options.' },
+                    { pos: '#10 Playmaker', job: 'Drives into central space with head up to slip the final through-ball.' },
+                    { pos: '#8 Midfielder', job: 'Supports fast in central midfield or makes a late box run.' },
+                    { pos: '#6 Holding Mid', job: 'Secures the first forward pass and stays balanced in case we lose it.' },
+                    { pos: 'Fullback', job: 'One fullback joins the attack; the far-side fullback tucks in for rest-defense.' },
+                    { pos: 'Center Back', job: 'Steps up to halfway to lock the opponent in and protect against counter-counters.' },
+                    { pos: 'Goalkeeper', job: 'Launches quick distribution with a flat roll or accurate pass within 3 seconds.' }
+                ],
+                svg: `
+                    <svg viewBox="0 0 320 200" class="w-full h-auto rounded-xl border border-mifc-border bg-emerald-950">
+                        <rect x="8" y="8" width="304" height="184" fill="#14532d" stroke="#86efac" stroke-opacity="0.4" stroke-width="1.5" rx="6"/>
+                        <line x1="160" y1="8" x2="160" y2="192" stroke="#86efac" stroke-opacity="0.35" stroke-width="1.2"/>
+                        <path d="M126 100 L225 60" fill="none" stroke="#F0C75E" stroke-width="2.5" stroke-dasharray="5 3"/>
+                        <path d="M165 44 L245 36" fill="none" stroke="#34d399" stroke-width="2"/>
+                        <path d="M170 148 L248 142" fill="none" stroke="#34d399" stroke-width="2"/>
+                        <text x="160" y="24" text-anchor="middle" fill="#F0C75E" font-size="9" font-weight="800">5-SECOND COUNTER ATTACK</text>
+                        <circle cx="126" cy="100" r="7" fill="#6D1D3A" stroke="#F0C75E" stroke-width="2"/><text x="126" y="103" text-anchor="middle" fill="#fff" font-size="7" font-weight="800">10</text>
+                        <circle cx="165" cy="44" r="7" fill="#6D1D3A" stroke="#F0C75E" stroke-width="1.8"/><text x="165" y="47" text-anchor="middle" fill="#fff" font-size="7" font-weight="800">11</text>
+                        <circle cx="184" cy="88" r="7" fill="#6D1D3A" stroke="#F0C75E" stroke-width="1.8"/><text x="184" y="91" text-anchor="middle" fill="#fff" font-size="7" font-weight="800">9</text>
+                        <circle cx="170" cy="148" r="7" fill="#6D1D3A" stroke="#F0C75E" stroke-width="1.8"/><text x="170" y="151" text-anchor="middle" fill="#fff" font-size="7" font-weight="800">7</text>
+                    </svg>`
+            },
+            {
+                id: 'def_trans',
+                name: 'Counter-Press',
+                badge: 'Lose Ball → React!',
+                summary: 'The 5-second fury rule: the instant you lose the ball, swarm it immediately—or sprint back goal-side if beaten.',
+                triggers: ['Turnover in opponent half → Nearest 3 players swarm within 3 seconds!', 'Ball broken past press → Full sprint recovery to goal-side!'],
+                roles: [
+                    { pos: 'Striker', job: 'Immediately chases the ball carrier from behind to stop an easy forward pass.' },
+                    { pos: 'Winger', job: 'Pinches inside to close passing lanes or sprints straight back goal-side.' },
+                    { pos: '#10 Playmaker', job: 'Hunts the ball immediately for 5 seconds to win it back high.' },
+                    { pos: '#8 Midfielder', job: 'Delays the counter-attack—never dive in, force them sideways or backwards.' },
+                    { pos: '#6 Holding Mid', job: 'Protects the central highway straight to goal and covers behind the press.' },
+                    { pos: 'Fullback', job: 'Recovers fast diagonally toward the penalty spot, not straight down the sideline.' },
+                    { pos: 'Center Back', job: 'Drops and delays if outnumbered—buy time for teammates to recover!' },
+                    { pos: 'Goalkeeper', job: 'Reads long counter balls and shouts clear instructions ("Delay!" / "Drop!").' }
+                ],
+                svg: `
+                    <svg viewBox="0 0 320 200" class="w-full h-auto rounded-xl border border-mifc-border bg-emerald-950">
+                        <rect x="8" y="8" width="304" height="184" fill="#14532d" stroke="#86efac" stroke-opacity="0.4" stroke-width="1.5" rx="6"/>
+                        <circle cx="192" cy="96" r="28" fill="#ef4444" fill-opacity="0.22" stroke="#F0C75E" stroke-dasharray="4 3"/>
+                        <circle cx="192" cy="96" r="5" fill="#e5e7eb"/>
+                        <text x="192" y="24" text-anchor="middle" fill="#F0C75E" font-size="9" font-weight="800">5-SECOND SWARM ZONE</text>
+                        <circle cx="216" cy="76" r="7" fill="#6D1D3A" stroke="#F0C75E" stroke-width="1.8"/><text x="216" y="79" text-anchor="middle" fill="#fff" font-size="7" font-weight="800">9</text>
+                        <circle cx="172" cy="76" r="7" fill="#6D1D3A" stroke="#F0C75E" stroke-width="1.8"/><text x="172" y="79" text-anchor="middle" fill="#fff" font-size="7" font-weight="800">10</text>
+                        <circle cx="182" cy="122" r="7" fill="#6D1D3A" stroke="#F0C75E" stroke-width="1.8"/><text x="182" y="125" text-anchor="middle" fill="#fff" font-size="7" font-weight="800">8</text>
+                        <circle cx="132" cy="100" r="7" fill="#6D1D3A" stroke="#F0C75E" stroke-width="1.8"/><text x="132" y="103" text-anchor="middle" fill="#fff" font-size="7" font-weight="800">6</text>
+                    </svg>`
+            }
+        ];
+
+        const POSITIONS_DATA = [
+            { id: 'gk', name: 'Goalkeeper (GK)', tag: '#1', withBall: 'Be calm on the ball, open your body, and start build-up with accurate rolls or ground passes.', withoutBall: 'Stay light in your set position, narrow 1v1 angles, claim crosses, and organize your defenders loudly.', transition: 'After a clean catch, scan upfield immediately for a 3-second fast counter.', powers: ['W-Grip & Clean Handling', 'Brave 1v1 Angle Narrowing', 'Loud Positive Communication'] },
+            { id: 'cb', name: 'Center Back (CB)', tag: '#4 / #5', withBall: 'Split wide on build-up, drive into open space if unpressed, and play crisp line-breaking passes.', withoutBall: 'Stay goal-side, protect the penalty box, hold a connected defensive line, and win first contacts.', transition: 'Step up when we attack; delay and buy time if caught outnumbered on a counter.', powers: ['1v1 Jockeying & Timing', 'Calm Passing Under Pressure', 'Defensive Line Leadership'] },
+            { id: 'fb', name: 'Fullback (LB / RB)', tag: '#2 / #3', withBall: 'Provide width on the touchline, overlap wingers, and deliver quality cutbacks/crosses.', withoutBall: 'Force opposing wingers wide, block crosses, and tuck in to protect the back post when ball is far-side.', transition: 'High fitness! Recover diagonally toward goal fast after attacking runs.', powers: ['1v1 Side-On Defending', 'Relentless Recovery Speed', 'Clean Overlapping Crosses'] },
+            { id: 'cdm6', name: 'Holding Midfielder (#6)', tag: '#6', withBall: 'Always offer a safe passing angle, scan twice before receiving, and switch play side-to-side.', withoutBall: 'Guard Zone 14 (space in front of center-backs) and cut out passes into opposing strikers.', transition: 'Stop counter-attacks early by reading danger 2 passes ahead.', powers: ['360° Pre-Scanning', '1-2 Touch Calm Passing', 'Tactical Positioning'] },
+            { id: 'cm8', name: 'Box-to-Box Midfielder (#8)', tag: '#8', withBall: 'Connect defense to attack, receive on the half-turn, and make late runs to the edge of the box.', withoutBall: 'Press in waves, shift horizontally with teammates, and track midfield runners.', transition: 'High engine—react instantly on turnovers to join the attack or win the ball back.', powers: ['Half-Turn First Touch', 'Two-Way Stamina', 'Pass Weight & Vision'] },
+            { id: 'cam10', name: 'Playmaker (#10)', tag: '#10', withBall: 'Find pockets between lines, turn facing goal, and slip clever through-balls or shoot.', withoutBall: 'Screen the opponent\'s #6 in a high/mid press so they can\'t build through the middle.', transition: 'Drive forward immediately on turnovers—make defenders commit to you.', powers: ['Creativity & Disguised Passes', 'Receiving in Tight Pockets', 'Composure in Final Third'] },
+            { id: 'wing', name: 'Winger (#7 / #11)', tag: '#7 / #11', withBall: 'Stretch the field wide, attack fullbacks fearlessly 1v1, cut inside to shoot, or cross.', withoutBall: 'Jump the fullback on pressing triggers and track back to help your fullback defend.', transition: 'Explode into space the second your team wins possession!', powers: ['Fearless 1v1 Body Feints', 'Explosive First 5 Yards', 'Back-Post Goal Poaching'] },
+            { id: 'st', name: 'Striker (#9)', tag: '#9', withBall: 'Pin center-backs, time diagonal runs to stay onside, hold up play, and finish calmly.', withoutBall: 'Lead the High Press with curved runs that force opponents toward one sideline.', transition: 'First defender when we lose it; first vertical threat when we win it.', powers: ['Clinical Low Finishing', 'Smart Onside Movement', 'Curved Pressing Runs'] }
+        ];
+
+        // ============================================================
+        // 5. TRAIN WORKOUTS (OUTFIELD + GOALKEEPER) & QUIZZES
+        // ============================================================
+        const WORKOUTS = [
+            {
+                id: 'mastery', path: 'outfield', title: '1,000-Touch Ball Mastery', equip: '1 Ball • 5×5yd space', workSec: 30, restSec: 15,
+                drills: [
+                    { name: 'Fast Toe Taps', cue: 'Stay light on the balls of your feet, soft touches on top of the ball, eyes up!' },
+                    { name: 'Foundations (Bell Touches)', cue: 'Knock the ball smoothly between the insides of both feet with bent knees.' },
+                    { name: 'Sole Pull-Push (Right)', cue: 'Pull back with right sole, push forward with laces—keep a quick rhythm.' },
+                    { name: 'Sole Pull-Push (Left)', cue: 'Switch to your left foot! Quality over speed—lock your ankle on the push.' },
+                    { name: 'Inside-Outside Cuts', cue: 'Tap outside then inside with one foot, switch to the other—drop your shoulders!' },
+                    { name: 'Cruyff Turn + Burst', cue: 'Fake a pass, tuck the ball behind your standing leg, and take 2 quick steps.' }
+                ]
+            },
+            {
+                id: 'wallball', path: 'outfield', title: 'Wall-Ball Passing & Half-Turn', equip: '1 Ball + Solid Wall', workSec: 35, restSec: 15,
+                drills: [
+                    { name: '2-Touch Right Foot', cue: 'Cushion off the wall with your first touch, crisp locked-ankle pass with your second.' },
+                    { name: '2-Touch Left Foot', cue: 'Same crisp rhythm on your left foot—plant foot pointing straight at the wall.' },
+                    { name: '1-Touch Alternating', cue: 'Right, left, right, left! Stay on your toes and keep the ball rolling flat.' },
+                    { name: 'Scan & Half-Turn Right', cue: 'Check over your right shoulder before the ball arrives, open hips, touch across.' },
+                    { name: 'Scan & Half-Turn Left', cue: 'Check over your left shoulder, cushion across body, and fire back cleanly.' },
+                    { name: 'Firm Pass Cushion Control', cue: 'Hit the wall hard! Withdraw your foot like catching an egg to kill the bounce.' }
+                ]
+            },
+            {
+                id: 'weakfoot', path: 'outfield', title: 'Weak-Foot Confidence Builder', equip: '1 Ball + 2 Cones', workSec: 30, restSec: 15,
+                drills: [
+                    { name: 'Weak-Foot Sole Rolls', cue: 'Roll the ball side-to-side smoothly using only your weak-foot sole.' },
+                    { name: 'Weak-Foot Figure-8 Dribble', cue: 'Weave around two cones/shoes using both inside and outside of your weak foot.' },
+                    { name: 'Weak-Foot Push Passes', cue: 'Pass against a wall or target—focus on locked ankle and hitting the middle.' },
+                    { name: 'Weak-Foot Bounce Juggles', cue: 'Drop, bounce once, kick back to hands with weak-foot laces (slight backspin).' },
+                    { name: 'Inside Cut to Weak-Foot Strike', cue: 'Dribble at a cone, cut inside, and strike cleanly with your weak foot.' },
+                    { name: 'Weak-Foot Freestyle', cue: 'Move around your space using ONLY your weak foot—head up, have fun!' }
+                ]
+            },
+            {
+                id: 'moves1v1', path: 'outfield', title: '1v1 Moves & Explosive Agility', equip: '1 Ball + 1 Cone', workSec: 30, restSec: 15,
+                drills: [
+                    { name: 'Body Feint + Outside Exit', cue: 'Drop your hip & shoulder hard one way, explode diagonally the other with pinky toe.' },
+                    { name: 'Single Scissors (Step-Over)', cue: 'Circle foot inside-to-out around the ball, bend knees, accelerate out.' },
+                    { name: 'Double Scissors Burst', cue: 'Two quick step-overs to freeze the cone defender, then explode past!' },
+                    { name: 'La Croqueta (Iniesta)', cue: 'Quick inside-right to inside-left shift right past the defender\'s tackling reach.' },
+                    { name: 'V-Pull Escape', cue: 'Pull back with sole, open hips, push out at a 45° angle into fresh space.' },
+                    { name: 'Freestyle 1v1 Combo', cue: 'Attack the cone at game speed and combine any two moves with an explosive exit!' }
+                ]
+            },
+            {
+                id: 'gk_handling', path: 'gk', title: '🧤 GK Hands, Set Position & Wall Reactions', equip: '1 Ball + Solid Wall (Solo)', workSec: 30, restSec: 15,
+                drills: [
+                    { name: 'Set Position & Wall W-Catch', cue: 'Throw ball firm at wall, get set on toes, catch cleanly in front of your face with a soft W-grip.' },
+                    { name: 'Scoop & Basket Catch (Low)', cue: 'Roll ball off wall, step behind the line of the ball, pinkies together, scoop smoothly to chest.' },
+                    { name: 'Quick Lateral Shuffle + Set', cue: 'Shuffle 2 steps left, set feet, shuffle 2 steps right, set feet—never cross your feet!' },
+                    { name: 'High-Ball Claim & Knee Up', cue: 'Toss ball high, jump off one leg with opposite knee driving up to protect yourself, catch at highest point.' },
+                    { name: 'Wall Reaction Deflections', cue: 'Stand 2 yards from wall, toss firm and react fast with soft hands—keep eyes locked on ball.' },
+                    { name: 'Footwork + Pass Back (2-Touch)', cue: 'Pass off wall with right foot, cushion across body, pass back with left—calm Sweeper-Keeper feet!' }
+                ]
+            },
+            {
+                id: 'gk_diving', path: 'gk', title: '🧤 GK Diving Form, 1v1s & Distribution', equip: '1 Ball + Grass Patch', workSec: 30, restSec: 15,
+                drills: [
+                    { name: 'Seated Low Collapse (Both Sides)', cue: 'Start seated/kneeling on grass, lean forward-diagonally to land smoothly on side/ribcage, two hands behind ball.' },
+                    { name: 'Standing Low Step-Dive Form', cue: 'Take a 45° forward step, collapse smoothly to secure a stationary ball—top hand on top, bottom hand behind.' },
+                    { name: '1v1 Smother & Block Shape', cue: 'Take 3 quick forward steps to narrow the angle, pause in a wide low barrier stance, stay big!' },
+                    { name: 'Bowling Roll Distribution', cue: 'Step forward with opposite foot and bowl the ball flat and fast along the grass to a target cone.' },
+                    { name: 'Side-Volley / Punt Balance', cue: 'Drop the ball cleanly from opposite hand and practice smooth follow-through balance (no leaning way back).' },
+                    { name: 'GK Recovery Sprint + Set', cue: 'Touch one cone, sprint diagonally to center, stop and freeze in balanced set position—shout "SET!"' }
+                ]
+            }
+        ];
+
+        const BUILTIN_QUIZZES = {
+            rules: [
+                { q: "Can an attacking player be called offside directly from a throw-in?", options: ["Yes, always", "No, you cannot be offside directly on a throw-in, corner kick, or goal kick", "Only in 11v11", "Only inside the penalty box"], answer: 1, explain: "Great rule IQ! There is NO offside directly from a throw-in, corner kick, or goal kick." },
+                { q: "You are standing in your OWN half of the field when your teammate kicks a long through-ball. Are you offside?", options: ["Yes, if you're behind their defenders", "No! You can never be offside in your own half", "Only if you score", "Yes, unless the GK touches it"], answer: 1, explain: "Spot on! You cannot be in an offside position while in your own half of the field." },
+                { q: "On a throw-in, what must BOTH of your feet be doing when you release the ball?", options: ["One foot lifted for power", "Both feet on or behind the touchline, touching the ground", "Jumping in the air", "Standing inside the field"], answer: 1, explain: "Clean throw-in! Both feet must stay on the ground on or behind the touchline, and the ball comes from behind and over your head." },
+                { q: "In 7v7 soccer with a Build-Out Line, when can the defending team cross the build-out line on a goal kick?", options: ["Before the kick is taken", "As soon as the ball is put into play (kicked and clearly moves)", "Only after 3 passes", "Never"], answer: 1, explain: "Right! Defenders stay behind the build-out line until the ball is kicked and put into play." },
+                { q: "What is the difference between a Direct Free Kick and an Indirect Free Kick?", options: ["Indirect kicks require the referee's arm raised and another player must touch it before a goal counts", "Direct kicks can only be taken by defenders", "There is no difference", "Indirect kicks must be passed backwards"], answer: 0, explain: "Sharp referee knowledge! On an indirect free kick (ref's arm up), a second player must touch the ball before it can count as a goal." }
+            ],
+            pressing: [
+                { q: "What is the #1 trigger for a team to launch a High Press together?", options: ["Opponent's striker ties their shoe", "A backwards pass to a center-back/GK or a heavy, bouncing touch", "When your own team is tired", "Whenever the ball is in the air at midfield"], answer: 1, explain: "Yes! A back-pass or heavy touch means the opponent's head is down and their body is closed—perfect time to press!" },
+                { q: "Why should a striker curve their pressing run (inside-to-out) instead of running straight at a center-back?", options: ["To run further", "To use their 'cover shadow' to block the central passing lane and force play wide", "So the ref doesn't see them", "To stay offside"], answer: 1, explain: "Elite pressing IQ! Curving your run lets you press the ball AND block the pass into midfield at the same time." },
+                { q: "Your team is defending in a Low Block and the opponent passes the ball backwards toward halfway. What should your team do?", options: ["Stay inside your own 6-yard box", "Squeeze up 5–10 yards together as a unit to push them away from goal", "Only the striker runs", "Spread out wide"], answer: 1, explain: "Great team defending! Squeezing up together on a back-pass relieves pressure and keeps the opponent far from your goal." },
+                { q: "In a Mid Press, why do teams love forcing the ball out to the touchline?", options: ["The grass is nicer there", "The sideline acts as an extra defender—the opponent has 50% fewer passing angles", "Refs can't call fouls there", "It slows the game down"], answer: 1, explain: "Smart trap! The touchline limits their escape routes so a 3-player triangle can win the ball cleanly." },
+                { q: "What is 'Zone 14' that a Low Block works so hard to protect?", options: ["The corner flag", "The dangerous central pocket right at the top of the penalty box", "The team bench", "The center circle"], answer: 1, explain: "Spot on! Most dangerous assists and shots come from Zone 14—locking it down makes your defense super tough to beat." }
+            ],
+            decisions: [
+                { q: "You're a #8 midfielder about to receive a pass with a defender behind you. What should you do BEFORE the ball arrives?", options: ["Stare only at the ball", "Scan over both shoulders twice so you know if you can turn or bounce it back", "Stand flat on your heels", "Shout for a foul"], answer: 1, explain: "Pro habit! Pre-scanning lets you play 1-touch or turn cleanly on the half-turn before the defender arrives." },
+                { q: "You just won the ball in midfield and have open space in front of you. What should you look for FIRST?", options: ["Look forward immediately for a penetrating pass or dribble before they reorganize", "Always kick it out of bounds", "Pass straight back to the goalkeeper without looking", "Stop and wait for everyone to walk up"], answer: 0, explain: "Great attacking transition! Those first 5 seconds are when the opponent is most disorganized." },
+                { q: "Your defender is sprinting full speed straight at you in a 1v1. What is your best move?", options: ["Kick it straight into their shins", "Drop your shoulder for a quick body feint and accelerate diagonally past their momentum", "Turn your back and stop", "Stand still"], answer: 1, explain: "Classic 1v1 IQ! A sprinting defender can't stop quickly—one sharp feint sends them flying past!" },
+                { q: "You're defending a speedy winger 1v1 near the sideline. What body shape should you use?", options: ["Stand flat and square facing them", "45° side-on stance forcing them toward the touchline, eyes on the ball/hips", "Dive in from 5 yards away", "Cross your feet while backing up"], answer: 1, explain: "Lockdown defending! Staying low and 45° side-on takes away the inside lane and prevents getting nutmegged." },
+                { q: "Your laces shots keep flying over the crossbar. What biomechanical adjustment fixes this?", options: ["Lean further back", "Keep your chest slightly over the ball and lock your toes down", "Strike the very bottom of the ball", "Look up at the sky early"], answer: 1, explain: "Clean biomechanics! Chest over the ball + toes down keeps laces strikes low, crisp, and on frame." }
+            ],
+            gk: [
+                { q: "Just as an opponent is about to strike a shot at goal, what should a goalkeeper do?", options: ["Keep sprinting sideways", "Pause in a balanced 'Set Position' on the balls of the feet, hands forward", "Guess a corner early and dive before they kick", "Stand upright with heels flat"], answer: 1, explain: "Textbook goalkeeping! Getting 'set' right before contact lets you explode cleanly in either direction." },
+                { q: "When catching a firm chest-to-head-height shot, what hand shape gives the safest control?", options: ["Hands flat like clapping", "The 'W-Grip' (thumbs and index fingers forming a W behind the ball)", "Catching with one hand", "Punching every single shot"], answer: 1, explain: "Clean hands! The W-grip puts your thumbs behind the ball so it can't slip through into the net." },
+                { q: "A striker breaks through 1v1 against you. What is the smartest way to make the goal look smaller?", options: ["Stay glued to your goal line", "Step forward along the line between ball and goal to narrow the angle, then get set", "Turn your back to the ball", "Dive immediately from 12 yards away"], answer: 1, explain: "Great GK IQ! Narrowing the angle takes away the corners and forces the striker into a tougher shot." },
+                { q: "When diving for a low shot to your side, which direction should your first step go?", options: ["Backwards toward the goal line", "Slightly forward at a 45° angle to attack the ball", "Straight up in the air", "Cross your legs behind you"], answer: 1, explain: "Brave and safe! Stepping slightly forward attacks the ball before it crosses the line and cuts down the angle." },
+                { q: "Your team is playing a High Press near the opponent's penalty box. Where should you position yourself as Goalkeeper?", options: ["Inside your 6-yard box", "Higher up near the edge of your penalty box as a Sweeper-Keeper", "On the sideline", "Right next to the referee"], answer: 1, explain: "Modern Sweeper-Keeper! Stepping higher lets you sweep up long balls over the top behind your high defensive line." }
+            ]
+        };
+
+        const BADGE_DEFS = [
+            { id: 'firstChat', icon: '💬', name: 'Curious Learner', desc: 'Ask the MIFC AI Coach a question' },
+            { id: 'tacticsStudent', icon: '🗺️', name: 'Tactics Student', desc: 'Explore the MIFC Playbook' },
+            { id: 'backyardGrinder', icon: '⏱️', name: 'Backyard Grinder', desc: 'Complete a 10-min workout' },
+            { id: 'juggleClub', icon: '⚽', name: '25+ Juggle Club', desc: 'Log 25+ juggles or GK catches' },
+            { id: 'quizWhiz', icon: '🧠', name: 'Soccer IQ Whiz', desc: 'Score 4/5 or 5/5 on a quiz' },
+            { id: 'reflectionPro', icon: '📓', name: 'Growth Mindset', desc: 'Log a post-game reflection' }
+        ];
+
+        const MATCH_CHECKLIST_ITEMS = [
+            { id: 'water', text: 'Hydrated well the night before & morning of match' },
+            { id: 'fuel', text: 'Ate a light carb + protein meal 90–120 mins before kick-off' },
+            { id: 'gear', text: 'Packed MIFC jersey, cleats, shin guards, socks & water bottle' },
+            { id: 'warmup', text: 'Completed dynamic warm-up (jog, lunges, opens/closes, touches)' },
+            { id: 'focus', text: 'Picked 1 personal match focus (e.g., scan twice before receiving)' },
+            { id: 'mindset', text: 'Next-Play Mentality ready: mistakes happen, bounce back in 3 seconds!' }
+        ];
+
+        // ============================================================
+        // 6. INITIALIZATION
+        // ============================================================
+        window.onload = function () {
+            loadState();
+            renderMainNavs();
+            renderCoachModuleNav();
+            loadCoachModeUI(APP_STATE.coachMode);
+            resetChat(false);
+
+            renderPlaybookTactics();
+            renderPositionPlaybook();
+            setPlaybookMode('systems');
+
+            setTrainPath('outfield', false);
+            renderPBTrackers();
+            document.getElementById('workouts-completed-count').textContent = APP_STATE.workoutsCompleted;
+
+            startBuiltInQuiz('rules');
+
+            populateProfileInputs();
+            renderBadges();
+            renderChecklist();
+            renderReflections();
+            renderParentsView();
+            updateProfileHeader();
+            applyLanguageUI();
+
+            window.addEventListener('resize', syncCoachResponsivePanels);
+            syncCoachResponsivePanels();
+            switchMainTab('coach');
+        };
+
+        // ============================================================
+        // 7. MAIN NAVIGATION & BILINGUAL TOGGLE
+        // ============================================================
+        function toggleLanguage() {
+            APP_STATE.lang = APP_STATE.lang === 'en' ? 'es' : 'en';
+            persistState();
+            applyLanguageUI();
+            showToast(APP_STATE.lang === 'es' ? 'Idioma: Español (Coach IA responde en Español)' : 'Language: English');
+        }
+
+        function applyLanguageUI() {
+            const isEs = APP_STATE.lang === 'es';
+            const t = UI_STRINGS[APP_STATE.lang];
+
+            document.getElementById('lang-en-pill').className = isEs ? 'text-stone-400' : 'text-mifc-goldLight';
+            document.getElementById('lang-es-pill').className = isEs ? 'text-mifc-goldLight' : 'text-stone-400';
+
+            document.getElementById('chat-input').placeholder = t.chatPlaceholder;
+            document.getElementById('btn-send-label').textContent = t.send;
+            document.getElementById('btn-reset-label').textContent = t.reset;
+
+            document.getElementById('pb-heading').textContent = t.pbHeading;
+            document.getElementById('pb-subtitle').textContent = t.pbSub;
+            document.getElementById('train-heading').textContent = t.trainHeading;
+            document.getElementById('train-subtitle').textContent = t.trainSub;
+            document.getElementById('train-done-label').textContent = t.workoutsDone;
+            document.getElementById('gk-banner-title').textContent = t.gkBannerTitle;
+            document.getElementById('gk-banner-desc').textContent = t.gkBannerDesc;
+            document.getElementById('train-path-outfield').textContent = t.outfieldPath;
+            document.getElementById('train-path-gk').textContent = t.gkPath;
+
+            document.getElementById('quiz-heading').textContent = t.quizHeading;
+            document.getElementById('quiz-subtitle').textContent = t.quizSub;
+            document.getElementById('qcat-rules').textContent = t.qRules;
+            document.getElementById('qcat-pressing').textContent = t.qPressing;
+            document.getElementById('qcat-decisions').textContent = t.qDecisions;
+            document.getElementById('qcat-gk').textContent = t.qGk;
+
+            renderMainNavs();
+            renderParentsView();
+        }
+
+        function renderMainNavs() {
+            const desk = document.getElementById('desktop-nav');
+            const mob = document.getElementById('mobile-bottom-nav');
+            const isEs = APP_STATE.lang === 'es';
+
+            desk.innerHTML = MAIN_TABS.map(t => {
+                const active = t.id === APP_STATE.mainTab;
+                const lbl = isEs ? t.labelEs : t.label;
+                return `
+                    <button onclick="switchMainTab('${t.id}')" type="button"
+                        class="min-h-[36px] px-3 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all ${
+                            active
+                                ? 'bg-mifc-maroon text-mifc-goldLight border border-mifc-gold/60 shadow-sm'
+                                : 'text-stone-300 hover:text-white hover:bg-mifc-card'
+                        }">
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">${t.icon}</svg>
+                        <span>${lbl}</span>
+                    </button>
+                `;
+            }).join('');
+
+            mob.innerHTML = MAIN_TABS.map(t => {
+                const active = t.id === APP_STATE.mainTab;
+                const lbl = isEs ? t.labelEs : t.label;
+                return `
+                    <button onclick="switchMainTab('${t.id}')" type="button"
+                        class="min-h-[48px] rounded-xl flex flex-col items-center justify-center gap-0.5 text-[9px] sm:text-[10px] font-bold transition-all px-0.5 ${
+                            active
+                                ? 'text-mifc-goldLight bg-mifc-maroon/60 border border-mifc-gold/40'
+                                : 'text-stone-400 hover:text-stone-200'
+                        }">
+                        <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="${active ? '2.4' : '1.9'}">${t.icon}</svg>
+                        <span class="truncate max-w-full">${lbl}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function switchMainTab(tabId) {
+            APP_STATE.mainTab = tabId;
+            ['coach', 'playbook', 'train', 'quiz', 'mygame', 'parents'].forEach(id => {
+                const el = document.getElementById(`view-${id}`);
+                if (!el) return;
+                if (id === tabId) {
+                    el.classList.remove('hidden');
+                    if (id === 'coach') el.classList.add('flex');
+                } else {
+                    el.classList.add('hidden');
+                    if (id === 'coach') el.classList.remove('flex');
+                }
+            });
+            if (tabId === 'playbook') unlockBadge('tacticsStudent');
+            renderMainNavs();
+        }
+
+        // ============================================================
+        // 8. VIEW 1: AI COACH LOGIC & GEMINI API
+        // ============================================================
+        function syncCoachResponsivePanels() {
+            const isDesk = window.innerWidth >= 1024;
+            const pChat = document.getElementById('coach-panel-chat');
+            const pDiag = document.getElementById('coach-panel-diag');
+            if (isDesk) {
+                pChat.classList.remove('hidden'); pChat.classList.add('flex');
+                pDiag.classList.remove('hidden'); pDiag.classList.add('flex');
+            } else {
+                setCoachSubTab(APP_STATE.coachSubTab);
+            }
+        }
+
+        function setCoachSubTab(tab) {
+            APP_STATE.coachSubTab = tab;
+            if (window.innerWidth >= 1024) return;
+            const pChat = document.getElementById('coach-panel-chat');
+            const pDiag = document.getElementById('coach-panel-diag');
+            const bChat = document.getElementById('coach-sub-chat');
+            const bDiag = document.getElementById('coach-sub-diag');
+            const act = "min-h-[34px] rounded-lg text-xs font-bold transition-all bg-mifc-maroon text-mifc-goldLight border border-mifc-gold/50";
+            const inact = "min-h-[34px] rounded-lg text-xs font-bold transition-all text-stone-400";
+            if (tab === 'chat') {
+                pChat.classList.remove('hidden'); pChat.classList.add('flex');
+                pDiag.classList.add('hidden'); pDiag.classList.remove('flex');
+                bChat.className = act; bDiag.className = inact;
+            } else {
+                pChat.classList.add('hidden'); pChat.classList.remove('flex');
+                pDiag.classList.remove('hidden'); pDiag.classList.add('flex');
+                bChat.className = inact; bDiag.className = act;
+            }
+        }
+
+        function renderCoachModuleNav() {
+            const nav = document.getElementById('coach-module-nav');
+            nav.innerHTML = Object.values(COACH_MODES).map(m => {
+                const active = m.id === APP_STATE.coachMode;
+                return `
+                    <button onclick="selectCoachMode('${m.id}')" type="button"
+                        class="flex-none min-h-[34px] px-3 py-1 rounded-xl text-xs font-bold whitespace-nowrap border transition-all ${
+                            active
+                                ? 'bg-mifc-gold text-mifc-bg border-mifc-goldLight shadow-sm'
+                                : 'bg-mifc-card text-stone-200 hover:bg-mifc-maroon/70 border-mifc-border'
+                        }">
+                        ${m.label}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectCoachMode(modeId) {
+            APP_STATE.coachMode = modeId;
+            renderCoachModuleNav();
+            loadCoachModeUI(modeId);
+            const m = COACH_MODES[modeId];
+            appendMessage('ai', `Switched to **${m.label}** (${m.subtitle}). Ask any question or tap a checkpoint card!`);
+        }
+
+        function loadCoachModeUI(modeId) {
+            const m = COACH_MODES[modeId];
+            document.getElementById('chat-context-banner').innerHTML = `Active Focus: <strong class="text-mifc-goldLight">${m.label}</strong>`;
+            document.getElementById('diag-heading').textContent = m.isGeneral ? 'Soccer IQ & Rules' : (m.isTactical ? 'Pressing Triggers & Shape' : 'Key Technical Checkpoints');
+            document.getElementById('diag-subtitle').textContent = m.subtitle;
+
+            const yt = document.getElementById('yt-video-link');
+            yt.href = `https://www.youtube.com/results?search_query=${encodeURIComponent(m.ytQuery)}`;
+            document.getElementById('yt-video-label').textContent = `Watch ${m.label} Videos on YouTube`;
+
+            const btnText = m.isGeneral ? 'Explain' : 'Fix This';
+            document.getElementById('diagnostic-list').innerHTML = m.checkpoints.map((cp, i) => `
+                <div class="bg-mifc-card border border-mifc-border hover:border-mifc-gold/50 rounded-2xl p-3.5 transition-all">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span class="flex-none w-6 h-6 rounded-lg bg-mifc-maroon border border-mifc-gold/40 text-mifc-goldLight text-[11px] font-extrabold flex items-center justify-center font-mono">0${i + 1}</span>
+                            <h3 class="text-xs sm:text-sm font-bold text-white leading-snug">${cp.title}</h3>
+                        </div>
+                        <button type="button" onclick="triggerCoachPrompt('${cp.prompt.replace(/'/g, "\\'")}')"
+                            class="flex-none min-h-[30px] px-2.5 rounded-lg text-[11px] font-bold bg-mifc-maroon hover:bg-mifc-gold text-mifc-goldLight hover:text-mifc-bg border border-mifc-gold/50 transition-all">
+                            ${btnText}
+                        </button>
+                    </div>
+                    <p class="mt-1.5 pl-8 text-xs text-stone-300/85 leading-relaxed">${cp.cue}</p>
+                </div>
+            `).join('');
+
+            document.getElementById('quick-prompts').innerHTML = m.quickPrompts.map(q => `
+                <button type="button" onclick="triggerCoachPrompt('${q.replace(/'/g, "\\'")}')"
+                    class="flex-none min-h-[30px] px-3 rounded-full text-[11px] font-semibold bg-mifc-card hover:bg-mifc-maroon text-stone-200 hover:text-mifc-goldLight border border-mifc-border whitespace-nowrap transition-all">
+                    ${q}
+                </button>
+            `).join('');
+        }
+
+        function triggerCoachPrompt(promptText) {
+            if (APP_STATE.isGenerating) return;
+            switchMainTab('coach');
+            if (window.innerWidth < 1024) setCoachSubTab('chat');
+            sendMessageToCoach(promptText);
+        }
+
+        function resetChat(notify = true) {
+            if (APP_STATE.isGenerating) return;
+            APP_STATE.chatHistory = [];
+            document.getElementById('chat-messages').innerHTML = '';
+            appendMessage('ai', COACH_MODES[APP_STATE.coachMode].welcome);
+            if (notify) showToast('Chat cleared');
+        }
+
+        function handleChatKeyDown(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                handleChatSubmit(e);
+            }
+        }
+
+        function handleChatSubmit(e) {
+            e.preventDefault();
+            const inp = document.getElementById('chat-input');
+            const txt = inp.value.trim();
+            if (!txt || APP_STATE.isGenerating) return;
+            inp.value = '';
+            sendMessageToCoach(txt);
+        }
+
+        function formatMarkdown(text) {
+            let safe = text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+            safe = safe.replace(/\*\*(.*?)\*\*/g, '<strong class="font-bold text-white">$1</strong>');
+            safe = safe.replace(/\*(.*?)\*/g, '<em class="italic">$1</em>');
+            const lines = safe.split('\n');
+            let html = '', inList = false;
+            for (const raw of lines) {
+                const line = raw.trim();
+                if (line.startsWith('### ')) {
+                    if (inList) { html += '</ul>'; inList = false; }
+                    html += `<h4 class="text-xs font-extrabold uppercase tracking-wider text-mifc-goldLight mt-2.5 mb-1">${line.slice(4)}</h4>`;
+                } else if (line.startsWith('## ')) {
+                    if (inList) { html += '</ul>'; inList = false; }
+                    html += `<h3 class="text-sm font-extrabold text-mifc-goldLight mt-2.5 mb-1">${line.slice(3)}</h3>`;
+                } else if (line.startsWith('- ') || line.startsWith('• ')) {
+                    if (!inList) { html += '<ul class="list-disc pl-4 space-y-1 my-1">'; inList = true; }
+                    html += `<li>${line.slice(2)}</li>`;
+                } else if (/^\d+\.\s/.test(line)) {
+                    if (!inList) { html += '<ul class="list-decimal pl-4 space-y-1 my-1">'; inList = true; }
+                    html += `<li>${line.replace(/^\d+\.\s/, '')}</li>`;
+                } else if (line === '') {
+                    if (inList) { html += '</ul>'; inList = false; }
+                    html += '<div class="h-1"></div>';
+                } else {
+                    if (inList) { html += '</ul>'; inList = false; }
+                    html += `<p class="leading-relaxed">${line}</p>`;
+                }
+            }
+            if (inList) html += '</ul>';
+            return html;
+        }
+
+        function appendMessage(sender, text) {
+            const box = document.getElementById('chat-messages');
+            const div = document.createElement('div');
+            div.className = sender === 'user' ? 'flex justify-end' : 'flex justify-start items-start gap-2.5';
+            if (sender === 'user') {
+                div.innerHTML = `<div class="max-w-[85%] bg-mifc-maroon border border-mifc-gold/30 text-white rounded-2xl rounded-tr-sm px-3.5 py-2.5 text-sm leading-relaxed">${text.replace(/</g, "&lt;").replace(/>/g, "&gt;")}</div>`;
+            } else {
+                div.innerHTML = `
+                    <div class="flex-none w-7 h-7 rounded-lg bg-mifc-maroon border border-mifc-gold/50 flex items-center justify-center text-mifc-goldLight text-[10px] font-extrabold mt-0.5">AI</div>
+                    <div class="max-w-[88%] bg-mifc-card border border-mifc-border text-stone-100 rounded-2xl rounded-tl-sm px-4 py-3 text-xs sm:text-sm space-y-1">${formatMarkdown(text)}</div>
+                `;
+            }
+            box.appendChild(div);
+            box.scrollTop = box.scrollHeight;
+        }
+
+        async function fetchWithBackoff(url, options, maxRetries = 4) {
+            let delay = 1000;
+            for (let i = 0; i <= maxRetries; i++) {
+                try {
+                    const res = await fetch(url, options);
+                    if (res.ok) return await res.json();
+                    if ((res.status === 429 || res.status >= 500) && i < maxRetries) {
+                        await new Promise(r => setTimeout(r, delay));
+                        delay *= 2;
+                        continue;
+                    }
+                    throw new Error(`HTTP ${res.status}`);
+                } catch (err) {
+                    if (i === maxRetries) throw err;
+                    await new Promise(r => setTimeout(r, delay));
+                    delay *= 2;
+                }
+            }
+        }
+
+        async function sendMessageToCoach(userText) {
+            APP_STATE.isGenerating = true;
+            document.getElementById('btn-send').disabled = true;
+            unlockBadge('firstChat');
+
+            appendMessage('user', userText);
+
+            const box = document.getElementById('chat-messages');
+            const typing = document.createElement('div');
+            typing.id = 'typing-indicator';
+            typing.className = 'flex justify-start items-start gap-2.5';
+            typing.innerHTML = `
+                <div class="flex-none w-7 h-7 rounded-lg bg-mifc-maroon border border-mifc-gold/50 flex items-center justify-center text-mifc-goldLight text-[10px] font-extrabold mt-0.5">AI</div>
+                <div class="bg-mifc-card border border-mifc-border rounded-2xl rounded-tl-sm px-4 py-3 flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-mifc-goldLight typing-dot"></span>
+                    <span class="w-2 h-2 rounded-full bg-mifc-goldLight typing-dot"></span>
+                    <span class="w-2 h-2 rounded-full bg-mifc-goldLight typing-dot"></span>
+                </div>`;
+            box.appendChild(typing);
+            box.scrollTop = box.scrollHeight;
+
+            APP_STATE.chatHistory.push({ role: 'user', parts: [{ text: userText }] });
+            const recent = APP_STATE.chatHistory.slice(-10);
+
+            const m = COACH_MODES[APP_STATE.coachMode];
+            const p = APP_STATE.profile;
+            const langInstruction = APP_STATE.lang === 'es'
+                ? 'IMPORTANT: Respond 100% in warm, natural, youth-friendly SPANISH (Español), using clear soccer terms like fuera de juego, presión alta, bloque bajo, portero, and desmarque.'
+                : 'Respond in warm, encouraging, youth-friendly English.';
+
+            const systemPrompt = `You are a warm, encouraging, elite UEFA/USSF Youth Soccer Coach for Mercer Island FC.
+${langInstruction}
+Player Profile: Name: ${p.name} | Age Format: ${p.format} | Favorite Position: ${p.position} | Weekly Goal: ${p.goal}.
+Active Tab: ${m.label} (${m.subtitle}).
+
+You know ALL areas of soccer: Laws of the Game (offsides, 7v7 build-out line, handballs, restarts), formations, High Press / Mid Press / Low Block & every player's role, Goalkeeping (set position, W-grip, diving, distribution), build-up, transitions, technical biomechanics, youth mindset, and positive soccer parenting (sideline behavior, car ride home, fueling).
+- Tailor explanations to their ${p.format} game format and keep answers encouraging, clear, and concise (~120-200 words).
+- If asked about rules, formations, parenting, or general soccer, use:
+  ### Simple Answer (or ### Respuesta Sencilla in Spanish)
+  ### On-the-Pitch Example (or ### Ejemplo Práctico in Spanish)
+  ### Quick Pro Tip (or ### Consejo Pro in Spanish)
+- If asked about technique, goalkeeping, pressing, or a drill/fix, use:
+  ### Key Cue (or ### Clave Técnica in Spanish)
+  ### Why It Matters (or ### Por Qué Importa in Spanish)
+  ### Quick Practice Fix (or ### Ejercicio Rápido in Spanish)`;
+
+            try {
+                const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${apiKey}`;
+                const data = await fetchWithBackoff(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ contents: recent, systemInstruction: { parts: [{ text: systemPrompt }] } })
+                });
+                const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+                const ind = document.getElementById('typing-indicator');
+                if (ind) ind.remove();
+                if (reply) {
+                    APP_STATE.chatHistory.push({ role: 'model', parts: [{ text: reply }] });
+                    appendMessage('ai', reply);
+                } else {
+                    appendMessage('ai', "I couldn't generate an answer just now—please try asking again!");
+                }
+            } catch (err) {
+                const ind = document.getElementById('typing-indicator');
+                if (ind) ind.remove();
+                appendMessage('ai', "Connection hiccup—please check your signal and try again.");
+            } finally {
+                APP_STATE.isGenerating = false;
+                document.getElementById('btn-send').disabled = false;
+            }
+        }
+
+        // ============================================================
+        // 9. VIEW 2: PLAYBOOK (SYSTEMS + POSITIONS)
+        // ============================================================
+        function setPlaybookMode(mode) {
+            APP_STATE.playbookMode = mode;
+            const bSys = document.getElementById('pb-mode-systems');
+            const bPos = document.getElementById('pb-mode-positions');
+            const vSys = document.getElementById('playbook-systems-view');
+            const vPos = document.getElementById('playbook-positions-view');
+            const act = "min-h-[34px] px-3.5 rounded-lg text-xs font-bold transition-all bg-mifc-gold text-mifc-bg shadow-sm";
+            const inact = "min-h-[34px] px-3.5 rounded-lg text-xs font-bold transition-all text-stone-300 hover:text-white";
+            if (mode === 'systems') {
+                bSys.className = act; bPos.className = inact;
+                vSys.classList.remove('hidden'); vPos.classList.add('hidden');
+            } else {
+                bSys.className = inact; bPos.className = act;
+                vSys.classList.add('hidden'); vPos.classList.remove('hidden');
+            }
+        }
+
+        function renderPlaybookTactics() {
+            const pills = document.getElementById('tactic-pills');
+            pills.innerHTML = TEAM_TACTICS.map(t => {
+                const active = t.id === APP_STATE.activeTactic;
+                return `
+                    <button onclick="selectTactic('${t.id}')" type="button"
+                        class="flex-none min-h-[36px] px-3.5 rounded-xl text-xs font-bold border whitespace-nowrap transition-all ${
+                            active
+                                ? 'bg-mifc-gold text-mifc-bg border-mifc-goldLight shadow-sm'
+                                : 'bg-mifc-card text-stone-200 hover:bg-mifc-maroon/70 border-mifc-border'
+                        }">
+                        ${t.name}
+                    </button>
+                `;
+            }).join('');
+
+            const tactic = TEAM_TACTICS.find(t => t.id === APP_STATE.activeTactic) || TEAM_TACTICS[0];
+            const favPos = APP_STATE.profile.position;
+
+            document.getElementById('tactic-detail-card').innerHTML = `
+                <div class="lg:col-span-5 bg-mifc-card border border-mifc-border rounded-2xl p-4 sm:p-5 space-y-4 shadow-lg">
+                    <div class="flex items-center justify-between gap-2">
+                        <h3 class="text-base sm:text-lg font-extrabold text-white">${tactic.name}</h3>
+                        <span class="text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-mifc-maroon text-mifc-goldLight border border-mifc-gold/40">${tactic.badge}</span>
+                    </div>
+                    ${tactic.svg}
+                    <p class="text-xs sm:text-sm text-stone-200 leading-relaxed">${tactic.summary}</p>
+                    <div class="bg-mifc-bg/70 border border-mifc-border rounded-xl p-3.5 space-y-1.5">
+                        <div class="text-[11px] font-extrabold uppercase tracking-wider text-mifc-goldLight">Key Triggers (When to Go!)</div>
+                        <ul class="space-y-1 text-xs text-stone-200">
+                            ${tactic.triggers.map(tr => `<li>• ${tr}</li>`).join('')}
+                        </ul>
+                    </div>
+                    <button onclick="triggerCoachPrompt('Explain how ${tactic.name} works in a ${APP_STATE.profile.format} game and give me a pro tip for my favorite position (${favPos}).')" type="button"
+                        class="w-full min-h-[40px] rounded-xl bg-mifc-maroon hover:bg-mifc-gold text-mifc-goldLight hover:text-mifc-bg border border-mifc-gold/50 text-xs font-extrabold transition-all">
+                        Ask AI Coach About ${tactic.name} →
+                    </button>
+                </div>
+
+                <div class="lg:col-span-7 bg-mifc-card border border-mifc-border rounded-2xl p-4 sm:p-5 space-y-3 shadow-lg">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-sm font-extrabold uppercase tracking-wider text-mifc-goldLight">Every Player's Exact Role</h3>
+                        <span class="text-[11px] text-stone-300">Your Position: <strong class="text-mifc-goldLight">${favPos}</strong></span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        ${tactic.roles.map(r => {
+                            const isFav = r.pos.toLowerCase() === favPos.toLowerCase();
+                            return `
+                                <div class="rounded-xl p-3 border transition-all ${
+                                    isFav
+                                        ? 'bg-mifc-maroon/60 border-mifc-gold shadow-md'
+                                        : 'bg-mifc-bg/70 border-mifc-border'
+                                }">
+                                    <div class="flex items-center justify-between gap-1">
+                                        <span class="text-xs font-extrabold ${isFav ? 'text-mifc-goldLight' : 'text-white'}">${r.pos}</span>
+                                        ${isFav ? '<span class="text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-mifc-gold text-mifc-bg">Your Role</span>' : ''}
+                                    </div>
+                                    <p class="text-xs text-stone-300 mt-1 leading-relaxed">${r.job}</p>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function selectTactic(id) {
+            APP_STATE.activeTactic = id;
+            renderPlaybookTactics();
+        }
+
+        function renderPositionPlaybook() {
+            const pills = document.getElementById('position-pills');
+            pills.innerHTML = POSITIONS_DATA.map(p => {
+                const active = p.id === APP_STATE.activePosition;
+                return `
+                    <button onclick="selectPosition('${p.id}')" type="button"
+                        class="flex-none min-h-[36px] px-3.5 rounded-xl text-xs font-bold border whitespace-nowrap transition-all ${
+                            active
+                                ? 'bg-mifc-gold text-mifc-bg border-mifc-goldLight'
+                                : 'bg-mifc-card text-stone-200 hover:bg-mifc-maroon/70 border-mifc-border'
+                        }">
+                        ${p.name}
+                    </button>
+                `;
+            }).join('');
+
+            const pos = POSITIONS_DATA.find(p => p.id === APP_STATE.activePosition) || POSITIONS_DATA[0];
+            document.getElementById('position-detail-card').innerHTML = `
+                <div class="bg-mifc-card border border-mifc-border rounded-2xl p-5 space-y-4 shadow-lg">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-mifc-border pb-3">
+                        <div class="flex items-center gap-2.5">
+                            <span class="px-2.5 py-1 rounded-lg bg-mifc-maroon border border-mifc-gold/50 text-mifc-goldLight text-xs font-black">${pos.tag}</span>
+                            <h3 class="text-base sm:text-lg font-extrabold text-white">${pos.name}</h3>
+                        </div>
+                        <button onclick="triggerCoachPrompt('Give me 3 fun backyard drills and 1 match-day secret to become a great ${pos.name} in ${APP_STATE.profile.format} soccer.')" type="button"
+                            class="min-h-[34px] px-3.5 rounded-xl bg-mifc-gold hover:bg-mifc-goldLight text-mifc-bg text-xs font-extrabold transition-all">
+                            Ask Coach for ${pos.tag} Tips →
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs sm:text-sm">
+                        <div class="bg-mifc-bg/80 border border-emerald-500/30 rounded-xl p-4 space-y-1.5">
+                            <div class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-400">With the Ball (Attacking)</div>
+                            <p class="text-stone-200 leading-relaxed">${pos.withBall}</p>
+                        </div>
+                        <div class="bg-mifc-bg/80 border border-rose-500/30 rounded-xl p-4 space-y-1.5">
+                            <div class="text-[11px] font-extrabold uppercase tracking-wider text-rose-400">Without the Ball (Defending)</div>
+                            <p class="text-stone-200 leading-relaxed">${pos.withoutBall}</p>
+                        </div>
+                        <div class="bg-mifc-bg/80 border border-sky-500/30 rounded-xl p-4 space-y-1.5">
+                            <div class="text-[11px] font-extrabold uppercase tracking-wider text-sky-400">Transitions (Fast Reaction)</div>
+                            <p class="text-stone-200 leading-relaxed">${pos.transition}</p>
+                        </div>
+                    </div>
+                    <div class="bg-mifc-surface/80 border border-mifc-gold/40 rounded-xl p-4">
+                        <div class="text-[11px] font-extrabold uppercase tracking-wider text-mifc-goldLight mb-2">Top 3 Superpowers to Practice</div>
+                        <div class="flex flex-wrap gap-2">
+                            ${pos.powers.map(pw => `<span class="px-3 py-1.5 rounded-lg bg-mifc-maroon/60 border border-mifc-gold/40 text-xs font-bold text-white">★ ${pw}</span>`).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function selectPosition(id) {
+            APP_STATE.activePosition = id;
+            renderPositionPlaybook();
+        }
+
+        // ============================================================
+        // 10. VIEW 3: WORKOUT TIMER, GK PATH & PB TRACKER
+        // ============================================================
+        const timerState = {
+            workoutId: 'mastery',
+            drillIdx: 0,
+            isRest: false,
+            remaining: 30,
+            running: false,
+            intervalId: null
+        };
+
+        function setTrainPath(path, notify = true) {
+            APP_STATE.trainPath = path;
+            const bOut = document.getElementById('train-path-outfield');
+            const bGk = document.getElementById('train-path-gk');
+            const banner = document.getElementById('gk-path-banner');
+            const act = "min-h-[34px] px-3 rounded-lg text-xs font-bold transition-all bg-mifc-gold text-mifc-bg shadow-sm";
+            const inact = "min-h-[34px] px-3 rounded-lg text-xs font-bold transition-all text-stone-300 hover:text-white";
+
+            if (path === 'gk') {
+                bOut.className = inact; bGk.className = act;
+                banner.classList.remove('hidden');
+            } else {
+                bOut.className = act; bGk.className = inact;
+                banner.classList.add('hidden');
+            }
+
+            const matching = WORKOUTS.filter(w => w.path === path);
+            if (matching.length > 0) selectWorkout(matching[0].id);
+            if (notify) showToast(path === 'gk' ? 'Switched to Goalkeeper Path' : 'Switched to Outfield Path');
+        }
+
+        function openGoalkeeperCoach() {
+            switchMainTab('coach');
+            selectCoachMode('goalkeeping');
+        }
+
+        function playToneBeep(freq = 880, duration = 0.16) {
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                const ctx = new AudioCtx();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.value = freq;
+                gain.gain.setValueAtTime(0.12, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + duration);
+            } catch (e) { /* Ignore audio block */ }
+        }
+
+        function getActiveWorkout() {
+            return WORKOUTS.find(w => w.id === timerState.workoutId) || WORKOUTS[0];
+        }
+
+        function selectWorkout(id) {
+            stopTimer();
+            timerState.workoutId = id;
+            timerState.drillIdx = 0;
+            timerState.isRest = false;
+            timerState.remaining = getActiveWorkout().workSec;
+            renderWorkouts();
+        }
+
+        function renderWorkouts() {
+            const sel = document.getElementById('workout-selector');
+            const filtered = WORKOUTS.filter(w => w.path === APP_STATE.trainPath);
+            sel.innerHTML = filtered.map(w => {
+                const active = w.id === timerState.workoutId;
+                return `
+                    <button onclick="selectWorkout('${w.id}')" type="button"
+                        class="text-left p-3.5 rounded-2xl border transition-all ${
+                            active
+                                ? 'bg-mifc-maroon/60 border-mifc-gold shadow-md'
+                                : 'bg-mifc-card border-mifc-border hover:border-mifc-gold/40'
+                        }">
+                        <div class="text-xs sm:text-sm font-extrabold ${active ? 'text-mifc-goldLight' : 'text-white'}">${w.title}</div>
+                        <div class="text-[11px] text-stone-300/80 mt-0.5">${w.equip} • ${w.drills.length} Drills</div>
+                    </button>
+                `;
+            }).join('');
+            updateTimerUI();
+        }
+
+        function updateTimerUI() {
+            const w = getActiveWorkout();
+            const drill = w.drills[timerState.drillIdx];
+            const total = timerState.isRest ? w.restSec : w.workSec;
+            const pct = Math.max(0, Math.min(100, (timerState.remaining / total) * 100));
+
+            const badge = document.getElementById('timer-phase-badge');
+            if (!timerState.running && timerState.remaining === w.workSec && timerState.drillIdx === 0 && !timerState.isRest) {
+                badge.textContent = 'READY';
+                badge.className = 'inline-block text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-mifc-maroon text-mifc-goldLight border border-mifc-gold/40';
+            } else if (timerState.isRest) {
+                badge.textContent = 'REST & BREATHE';
+                badge.className = 'inline-block text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-500/40';
+            } else {
+                badge.textContent = 'WORK HARD!';
+                badge.className = 'inline-block text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+            }
+
+            document.getElementById('timer-drill-name').textContent = timerState.isRest ? `Up Next: ${w.drills[(timerState.drillIdx + 1) % w.drills.length].name}` : drill.name;
+            document.getElementById('timer-step-count').textContent = `Drill ${timerState.drillIdx + 1} / ${w.drills.length}`;
+            const mins = String(Math.floor(timerState.remaining / 60)).padStart(2, '0');
+            const secs = String(timerState.remaining % 60).padStart(2, '0');
+            document.getElementById('timer-clock').textContent = `${mins}:${secs}`;
+            document.getElementById('timer-progress-bar').style.width = `${pct}%`;
+            document.getElementById('timer-drill-cue').textContent = timerState.isRest
+                ? 'Shake out your legs, grab a quick sip of water, and get ready for the next drill!'
+                : drill.cue;
+            document.getElementById('btn-timer-toggle').textContent = timerState.running ? 'Pause' : 'Start Workout';
+        }
+
+        function toggleTimer() {
+            if (timerState.running) {
+                stopTimer();
+            } else {
+                timerState.running = true;
+                playToneBeep(880, 0.14);
+                timerState.intervalId = setInterval(() => {
+                    timerState.remaining--;
+                    if (timerState.remaining <= 3 && timerState.remaining > 0) playToneBeep(660, 0.08);
+                    if (timerState.remaining <= 0) {
+                        const w = getActiveWorkout();
+                        if (!timerState.isRest) {
+                            if (timerState.drillIdx >= w.drills.length - 1) {
+                                stopTimer();
+                                playToneBeep(1046, 0.35);
+                                APP_STATE.workoutsCompleted++;
+                                document.getElementById('workouts-completed-count').textContent = APP_STATE.workoutsCompleted;
+                                unlockBadge('backyardGrinder');
+                                persistState();
+                                showToast('Workout Complete! Amazing MIFC effort!');
+                                resetTimer();
+                                return;
+                            }
+                            timerState.isRest = true;
+                            timerState.remaining = w.restSec;
+                            playToneBeep(520, 0.2);
+                        } else {
+                            timerState.isRest = false;
+                            timerState.drillIdx++;
+                            timerState.remaining = w.workSec;
+                            playToneBeep(920, 0.18);
+                        }
+                    }
+                    updateTimerUI();
+                }, 1000);
+                updateTimerUI();
+            }
+        }
+
+        function stopTimer() {
+            timerState.running = false;
+            if (timerState.intervalId) { clearInterval(timerState.intervalId); timerState.intervalId = null; }
+            updateTimerUI();
+        }
+
+        function resetTimer() {
+            stopTimer();
+            timerState.drillIdx = 0;
+            timerState.isRest = false;
+            timerState.remaining = getActiveWorkout().workSec;
+            updateTimerUI();
+        }
+
+        function nextTimerDrill() {
+            const w = getActiveWorkout();
+            timerState.isRest = false;
+            timerState.drillIdx = (timerState.drillIdx + 1) % w.drills.length;
+            timerState.remaining = w.workSec;
+            updateTimerUI();
+        }
+
+        function renderPBTrackers() {
+            const items = [
+                { key: 'rightJuggles', label: 'Right-Foot Juggles', unit: 'touches' },
+                { key: 'leftJuggles', label: 'Left-Foot Juggles', unit: 'touches' },
+                { key: 'altJuggles', label: 'Alternating Juggles', unit: 'touches' },
+                { key: 'wallPasses', label: '60-Sec Wall Passes', unit: 'passes' },
+                { key: 'gkCatches', label: '🧤 GK Wall W-Catches (No Drops)', unit: 'catches' }
+            ];
+            document.getElementById('pb-cards').innerHTML = items.map(it => `
+                <div class="bg-mifc-bg/80 border border-mifc-border rounded-xl p-3 flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                        <div class="text-xs font-bold text-white truncate">${it.label}</div>
+                        <div class="text-[11px] text-mifc-goldLight font-mono font-bold">${APP_STATE.records[it.key] || 0} ${it.unit}</div>
+                    </div>
+                    <div class="flex items-center gap-1.5 flex-none">
+                        <button onclick="bumpPB('${it.key}', 1)" type="button" class="min-h-[30px] px-2.5 rounded-lg bg-mifc-maroon hover:bg-mifc-gold text-mifc-goldLight hover:text-mifc-bg text-xs font-extrabold transition-all">+1</button>
+                        <button onclick="bumpPB('${it.key}', 5)" type="button" class="min-h-[30px] px-2.5 rounded-lg bg-mifc-surface hover:bg-mifc-maroon text-stone-200 border border-mifc-border text-xs font-bold transition-all">+5</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function bumpPB(key, delta) {
+            APP_STATE.records[key] = (APP_STATE.records[key] || 0) + delta;
+            if (APP_STATE.records[key] >= 25) unlockBadge('juggleClub');
+            persistState();
+            renderPBTrackers();
+            showToast(`New Personal Best: ${APP_STATE.records[key]}!`);
+        }
+
+        // ============================================================
+        // 11. VIEW 4: SOCCER IQ QUIZ (BUILT-IN + AI GENERATOR)
+        // ============================================================
+        const quizState = {
+            category: 'rules',
+            isAI: false,
+            questions: [],
+            idx: 0,
+            score: 0,
+            answered: false
+        };
+
+        function startBuiltInQuiz(cat) {
+            quizState.category = cat;
+            quizState.isAI = false;
+            quizState.questions = BUILTIN_QUIZZES[cat] || BUILTIN_QUIZZES.rules;
+            quizState.idx = 0;
+            quizState.score = 0;
+            quizState.answered = false;
+            updateQuizCategoryPills();
+            renderQuizCard();
+        }
+
+        function updateQuizCategoryPills() {
+            ['rules', 'pressing', 'decisions', 'gk'].forEach(cat => {
+                const btn = document.getElementById(`qcat-${cat}`);
+                if (!btn) return;
+                const active = !quizState.isAI && quizState.category === cat;
+                btn.className = `flex-none min-h-[36px] px-4 rounded-xl text-xs font-bold border transition-all ${
+                    active
+                        ? 'bg-mifc-gold text-mifc-bg border-mifc-goldLight shadow-sm'
+                        : 'bg-mifc-card text-stone-200 hover:bg-mifc-maroon/70 border-mifc-border'
+                }`;
+            });
+        }
+
+        function renderQuizCard() {
+            const card = document.getElementById('quiz-card');
+            if (quizState.idx >= quizState.questions.length) {
+                const passed = quizState.score >= 4;
+                if (passed) {
+                    APP_STATE.quizzesPassed++;
+                    unlockBadge('quizWhiz');
+                    persistState();
+                }
+                card.innerHTML = `
+                    <div class="text-center py-6 space-y-4">
+                        <div class="text-4xl">${passed ? '🏆' : '⚽'}</div>
+                        <h3 class="text-xl font-black text-white">Quiz Complete: ${quizState.score} / ${quizState.questions.length}</h3>
+                        <p class="text-sm text-stone-300 max-w-md mx-auto">${passed ? 'Outstanding Soccer IQ! You read the game like a Mercer Island FC captain.' : 'Great effort! Review the explanations and try again to unlock the Soccer IQ Whiz badge.'}</p>
+                        <div class="flex flex-wrap justify-center gap-2">
+                            <button onclick="startBuiltInQuiz('${quizState.category}')" type="button" class="min-h-[40px] px-5 rounded-xl bg-mifc-maroon hover:bg-mifc-maroonLight text-mifc-goldLight border border-mifc-gold/50 text-xs font-bold">Play Again</button>
+                            <button onclick="generateAIQuiz()" type="button" class="min-h-[40px] px-5 rounded-xl bg-mifc-gold hover:bg-mifc-goldLight text-mifc-bg text-xs font-extrabold">✨ Generate Fresh AI Quiz</button>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            const q = quizState.questions[quizState.idx];
+            card.innerHTML = `
+                <div class="flex items-center justify-between text-xs">
+                    <span class="font-extrabold uppercase tracking-wider text-mifc-goldLight">Question ${quizState.idx + 1} of ${quizState.questions.length}</span>
+                    <span class="font-bold text-stone-300">Score: ${quizState.score}</span>
+                </div>
+                <h3 class="text-base sm:text-lg font-extrabold text-white leading-snug">${q.q}</h3>
+                <div id="quiz-options" class="space-y-2.5">
+                    ${q.options.map((opt, idx) => `
+                        <button onclick="selectQuizOption(${idx})" type="button" id="qopt-${idx}"
+                            class="w-full text-left min-h-[46px] px-4 py-3 rounded-xl bg-mifc-bg hover:bg-mifc-maroon/60 border border-mifc-border hover:border-mifc-gold/60 text-xs sm:text-sm text-stone-100 font-medium transition-all">
+                            <span class="font-extrabold text-mifc-goldLight mr-2">${String.fromCharCode(65 + idx)}.</span>${opt}
+                        </button>
+                    `).join('')}
+                </div>
+                <div id="quiz-feedback" class="hidden rounded-xl p-4 text-xs sm:text-sm space-y-3"></div>
+            `;
+        }
+
+        function selectQuizOption(chosenIdx) {
+            if (quizState.answered) return;
+            quizState.answered = true;
+            const q = quizState.questions[quizState.idx];
+            const isCorrect = chosenIdx === q.answer;
+            if (isCorrect) quizState.score++;
+
+            q.options.forEach((_, idx) => {
+                const btn = document.getElementById(`qopt-${idx}`);
+                btn.disabled = true;
+                if (idx === q.answer) {
+                    btn.className = "w-full text-left min-h-[46px] px-4 py-3 rounded-xl bg-emerald-500/20 border border-emerald-400 text-xs sm:text-sm text-white font-bold";
+                } else if (idx === chosenIdx) {
+                    btn.className = "w-full text-left min-h-[46px] px-4 py-3 rounded-xl bg-rose-500/20 border border-rose-400 text-xs sm:text-sm text-stone-200";
+                } else {
+                    btn.className = "w-full text-left min-h-[46px] px-4 py-3 rounded-xl bg-mifc-bg/50 border border-mifc-border/60 text-xs sm:text-sm text-stone-400";
+                }
+            });
+
+            const fb = document.getElementById('quiz-feedback');
+            fb.className = `rounded-xl p-4 text-xs sm:text-sm space-y-3 border ${isCorrect ? 'bg-emerald-950/60 border-emerald-500/50 text-emerald-100' : 'bg-mifc-maroon/40 border-mifc-gold/50 text-stone-100'}`;
+            fb.innerHTML = `
+                <div class="font-extrabold">${isCorrect ? '✅ Correct!' : '💡 Good Try!'}</div>
+                <p class="leading-relaxed">${q.explain}</p>
+                <button onclick="nextQuizQuestion()" type="button" class="min-h-[38px] px-4 rounded-xl bg-mifc-gold hover:bg-mifc-goldLight text-mifc-bg font-extrabold text-xs">
+                    ${quizState.idx + 1 < quizState.questions.length ? 'Next Question →' : 'See Final Score →'}
+                </button>
+            `;
+        }
+
+        function nextQuizQuestion() {
+            quizState.idx++;
+            quizState.answered = false;
+            renderQuizCard();
+        }
+
+        async function generateAIQuiz() {
+            const btn = document.getElementById('btn-ai-quiz');
+            btn.disabled = true;
+            btn.textContent = 'Generating Quiz...';
+            const card = document.getElementById('quiz-card');
+            card.innerHTML = `<div class="py-10 text-center text-sm text-mifc-goldLight font-bold animate-pulse">Building a fresh ${APP_STATE.profile.format} quiz for ${APP_STATE.profile.position}...</div>`;
+
+            const langQuizNote = APP_STATE.lang === 'es' ? 'Write ALL questions, options, and explanations in natural, kid-friendly SPANISH (Español).' : 'Write in English.';
+            const payload = {
+                contents: [{
+                    parts: [{
+                        text: `Create a fun, kid-friendly 5-question multiple-choice soccer quiz for a ${APP_STATE.profile.format} youth player whose favorite position is ${APP_STATE.profile.position}. Mix rules/offsides, pressing triggers (high press/mid press/low block), and goalkeeping/decisions. ${langQuizNote} Each question must have 4 options, an answer index (0-3), and a short encouraging explanation.`
+                    }]
+                }],
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: {
+                        type: "ARRAY",
+                        items: {
+                            type: "OBJECT",
+                            properties: {
+                                q: { type: "STRING" },
+                                options: { type: "ARRAY", items: { type: "STRING" } },
+                                answer: { type: "INTEGER" },
+                                explain: { type: "STRING" }
+                            },
+                            required: ["q", "options", "answer", "explain"]
+                        }
+                    }
+                }
+            };
+
+            try {
+                const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${apiKey}`;
+                const data = await fetchWithBackoff(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const rawJson = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+                const parsed = JSON.parse(rawJson);
+                if (Array.isArray(parsed) && parsed.length > 0) {
+                    quizState.isAI = true;
+                    quizState.questions = parsed;
+                    quizState.idx = 0;
+                    quizState.score = 0;
+                    quizState.answered = false;
+                    updateQuizCategoryPills();
+                    renderQuizCard();
+                } else {
+                    throw new Error('Empty quiz');
+                }
+            } catch (e) {
+                showToast('Could not generate AI quiz—loaded built-in quiz instead.');
+                startBuiltInQuiz('decisions');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<span>✨ AI Generate Fresh Quiz</span>';
+            }
+        }
+
+        // ============================================================
+        // 12. VIEW 5: MY GAME (PROFILE, BADGES, BREATHING, JOURNAL)
+        // ============================================================
+        function populateProfileInputs() {
+            document.getElementById('prof-name').value = APP_STATE.profile.name;
+            document.getElementById('prof-format').value = APP_STATE.profile.format;
+            document.getElementById('prof-pos').value = APP_STATE.profile.position;
+            document.getElementById('prof-goal').value = APP_STATE.profile.goal;
+        }
+
+        function savePlayerProfile() {
+            APP_STATE.profile.name = document.getElementById('prof-name').value.trim() || 'MIFC Player';
+            APP_STATE.profile.format = document.getElementById('prof-format').value;
+            APP_STATE.profile.position = document.getElementById('prof-pos').value;
+            APP_STATE.profile.goal = document.getElementById('prof-goal').value.trim() || 'Scan twice & use my weak foot';
+            persistState();
+            updateProfileHeader();
+            renderPlaybookTactics();
+            showToast('Player Profile saved!');
+        }
+
+        function updateProfileHeader() {
+            const p = APP_STATE.profile;
+            document.getElementById('header-profile-pill').textContent = `${p.name} • ${p.format} • ${p.position}`;
+        }
+
+        function unlockBadge(badgeId) {
+            if (!APP_STATE.badges[badgeId]) {
+                APP_STATE.badges[badgeId] = true;
+                persistState();
+                renderBadges();
+                const def = BADGE_DEFS.find(b => b.id === badgeId);
+                if (def) showToast(`🏅 Badge Unlocked: ${def.name}!`);
+            }
+        }
+
+        function renderBadges() {
+            const unlockedCount = Object.values(APP_STATE.badges).filter(Boolean).length;
+            document.getElementById('header-badge-count').textContent = `${unlockedCount} Badges`;
+            document.getElementById('badges-summary-text').textContent = `${unlockedCount} / ${BADGE_DEFS.length} Unlocked`;
+
+            document.getElementById('badges-grid').innerHTML = BADGE_DEFS.map(b => {
+                const got = APP_STATE.badges[b.id];
+                return `
+                    <div class="rounded-xl p-3 border text-center space-y-1 transition-all ${
+                        got
+                            ? 'bg-mifc-maroon/60 border-mifc-gold shadow-md'
+                            : 'bg-mifc-bg/60 border-mifc-border opacity-55'
+                    }">
+                        <div class="text-2xl">${b.icon}</div>
+                        <div class="text-xs font-extrabold ${got ? 'text-mifc-goldLight' : 'text-stone-300'}">${b.name}</div>
+                        <div class="text-[10px] text-stone-300/80 leading-tight">${b.desc}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Box Breathing Controller
+        let breathInterval = null;
+        let breathStep = 0;
+        const BREATH_PHASES = [
+            { label: 'Inhale (4s)', scale: 'scale(1.28)' },
+            { label: 'Hold (4s)', scale: 'scale(1.28)' },
+            { label: 'Exhale (4s)', scale: 'scale(0.88)' },
+            { label: 'Hold (4s)', scale: 'scale(0.88)' }
+        ];
+
+        function toggleBreathing() {
+            const btn = document.getElementById('btn-breath-toggle');
+            const circle = document.getElementById('breath-circle');
+            const lbl = document.getElementById('breath-label');
+            if (breathInterval) {
+                clearInterval(breathInterval);
+                breathInterval = null;
+                circle.style.transform = 'scale(1)';
+                lbl.textContent = 'Ready';
+                btn.textContent = 'Start Box Breathing';
+                return;
+            }
+            breathStep = 0;
+            const runPhase = () => {
+                const ph = BREATH_PHASES[breathStep % 4];
+                lbl.textContent = ph.label;
+                circle.style.transform = ph.scale;
+                breathStep++;
+            };
+            runPhase();
+            breathInterval = setInterval(runPhase, 4000);
+            btn.textContent = 'Stop Breathing Reset';
+        }
+
+        function renderChecklist() {
+            document.getElementById('match-checklist').innerHTML = MATCH_CHECKLIST_ITEMS.map(item => {
+                const checked = !!APP_STATE.checklist[item.id];
+                return `
+                    <button onclick="toggleChecklistItem('${item.id}')" type="button"
+                        class="text-left p-3 rounded-xl border flex items-start gap-2.5 transition-all ${
+                            checked
+                                ? 'bg-emerald-950/40 border-emerald-500/50 text-emerald-100'
+                                : 'bg-mifc-bg/70 border-mifc-border text-stone-200 hover:border-mifc-gold/40'
+                        }">
+                        <span class="flex-none w-5 h-5 rounded-md border flex items-center justify-center text-xs font-extrabold mt-0.5 ${
+                            checked ? 'bg-emerald-500 border-emerald-400 text-mifc-bg' : 'border-stone-500 text-transparent'
+                        }">✓</span>
+                        <span class="text-xs leading-relaxed">${item.text}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function toggleChecklistItem(id) {
+            APP_STATE.checklist[id] = !APP_STATE.checklist[id];
+            persistState();
+            renderChecklist();
+        }
+
+        function saveReflection(buildAIFix) {
+            const good = document.getElementById('ref-good').value.trim();
+            const improve = document.getElementById('ref-improve').value.trim();
+            if (!good && !improve) {
+                showToast('Write at least one win or goal first!');
+                return;
+            }
+            APP_STATE.reflections.unshift({
+                date: new Date().toLocaleDateString(),
+                good: good || 'Great effort & teamwork!',
+                improve: improve || 'Keep sharpening first touch & scanning'
+            });
+            document.getElementById('ref-good').value = '';
+            document.getElementById('ref-improve').value = '';
+            unlockBadge('reflectionPro');
+            persistState();
+            renderReflections();
+            showToast('Reflection saved!');
+
+            if (buildAIFix && improve) {
+                triggerCoachPrompt(`After my match today, I want to improve: "${improve}". Build me a fun, simple 5-minute backyard practice fix I can do with just a ball!`);
+            }
+        }
+
+        function renderReflections() {
+            const list = document.getElementById('reflection-list');
+            if (APP_STATE.reflections.length === 0) {
+                list.innerHTML = `<p class="text-xs text-stone-400 italic">No reflections logged yet—add your first post-match win above!</p>`;
+                return;
+            }
+            list.innerHTML = APP_STATE.reflections.slice(0, 5).map(r => `
+                <div class="bg-mifc-bg/70 border border-mifc-border rounded-xl p-3 text-xs space-y-1">
+                    <div class="text-[10px] font-bold text-stone-400">${r.date}</div>
+                    <div class="text-emerald-300"><strong>Wins:</strong> ${r.good.replace(/</g, "&lt;")}</div>
+                    <div class="text-mifc-goldLight"><strong>Next Focus:</strong> ${r.improve.replace(/</g, "&lt;")}</div>
+                </div>
+            `).join('');
+        }
+
+        // ============================================================
+        // 13. VIEW 6: PARENTS PAGE RENDERER (BILINGUAL EN / ES)
+        // ============================================================
+        function renderParentsView() {
+            const root = document.getElementById('parents-content-root');
+            if (!root) return;
+            const c = PARENTS_CONTENT[APP_STATE.lang];
+
+            root.innerHTML = `
+                <div class="border-b border-mifc-border pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                        <h2 class="text-lg sm:text-xl font-extrabold text-white">${c.title}</h2>
+                        <p class="text-xs sm:text-sm text-stone-300/80">${c.subtitle}</p>
+                    </div>
+                    <button onclick="toggleLanguage()" type="button"
+                        class="self-start sm:self-auto min-h-[34px] px-3.5 rounded-xl bg-mifc-card hover:bg-mifc-maroon border border-mifc-gold/50 text-xs font-bold text-mifc-goldLight transition-all">
+                        ${APP_STATE.lang === 'en' ? 'Ver en Español 🇪🇸' : 'View in English 🇺🇸'}
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                    <!-- Sideline Behavior -->
+                    <div class="lg:col-span-6 bg-mifc-card border border-mifc-border rounded-2xl p-5 space-y-3.5 shadow-lg">
+                        <div class="flex items-center justify-between gap-2">
+                            <h3 class="text-sm sm:text-base font-extrabold text-white">${c.sidelineTitle}</h3>
+                            <span class="flex-none text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-mifc-maroon text-mifc-goldLight border border-mifc-gold/40">${c.sidelineBadge}</span>
+                        </div>
+                        <ul class="space-y-2.5 text-xs sm:text-sm text-stone-200 leading-relaxed">
+                            ${c.sidelineDo.map(item => `
+                                <li class="flex items-start gap-2.5 bg-mifc-bg/70 border border-mifc-border/80 rounded-xl p-3">
+                                    <span class="text-mifc-goldLight font-extrabold mt-0.5">✓</span>
+                                    <span>${item}</span>
+                                </li>
+                            `).join('')}
+                        </ul>
+                    </div>
+
+                    <!-- The Car Ride Home -->
+                    <div class="lg:col-span-6 bg-mifc-card border border-mifc-border rounded-2xl p-5 space-y-4 shadow-lg">
+                        <div class="flex items-center justify-between gap-2">
+                            <h3 class="text-sm sm:text-base font-extrabold text-white">${c.carTitle}</h3>
+                            <span class="flex-none text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-mifc-maroon text-mifc-goldLight border border-mifc-gold/40">${c.carBadge}</span>
+                        </div>
+                        <div class="bg-gradient-to-r from-mifc-maroon/70 to-mifc-maroonDark/70 border border-mifc-gold/60 rounded-xl p-4">
+                            <div class="text-sm sm:text-base font-black text-mifc-goldLight">${c.carGolden}</div>
+                            <p class="text-xs text-stone-200 mt-1">${c.carGoldenSub}</p>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                            <div class="bg-mifc-surface/80 border border-emerald-500/30 rounded-xl p-3.5 space-y-2">
+                                <div class="font-extrabold text-emerald-400 uppercase tracking-wider text-[11px]">${c.carAskTitle}</div>
+                                <ul class="space-y-1.5 text-stone-200">
+                                    ${c.carAsk.map(q => `<li>• ${q}</li>`).join('')}
+                                </ul>
+                            </div>
+                            <div class="bg-mifc-surface/80 border border-rose-500/30 rounded-xl p-3.5 space-y-2">
+                                <div class="font-extrabold text-rose-400 uppercase tracking-wider text-[11px]">${c.carAvoidTitle}</div>
+                                <ul class="space-y-1.5 text-stone-300">
+                                    ${c.carAvoid.map(q => `<li>✕ ${q}</li>`).join('')}
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Fueling, Hydration & Sleep -->
+                    <div class="lg:col-span-12 bg-mifc-card border border-mifc-border rounded-2xl p-5 space-y-4 shadow-lg">
+                        <div class="flex items-center justify-between gap-2">
+                            <h3 class="text-sm sm:text-base font-extrabold text-white">${c.fuelTitle}</h3>
+                            <span class="flex-none text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-mifc-maroon text-mifc-goldLight border border-mifc-gold/40">${c.fuelBadge}</span>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                            ${c.fuelCards.map(fc => `
+                                <div class="bg-mifc-bg/80 border border-mifc-border rounded-xl p-4 space-y-1.5">
+                                    <div class="text-xs font-extrabold uppercase tracking-wide ${fc.color}">${fc.when}</div>
+                                    <p class="text-xs text-stone-200 leading-relaxed">${fc.tips}</p>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <!-- Ask the AI Coach (Parent Quick Prompts) -->
+                    <div class="lg:col-span-12 bg-mifc-surface/80 border border-mifc-gold/40 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="text-sm font-extrabold text-mifc-goldLight">${c.aiTitle}</div>
+                        <div class="flex flex-wrap gap-2">
+                            ${c.aiPrompts.map(p => `
+                                <button onclick="triggerCoachPrompt('${p.q.replace(/'/g, "\\'")}')" type="button"
+                                    class="min-h-[36px] px-3.5 rounded-xl bg-mifc-maroon hover:bg-mifc-gold text-mifc-goldLight hover:text-mifc-bg border border-mifc-gold/50 text-xs font-bold transition-all">
+                                    ${p.label} →
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ============================================================
+        // 14. TOAST HELPER
+        // ============================================================
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').textContent = msg;
+            toast.classList.remove('opacity-0', 'pointer-events-none');
+            toast.classList.add('opacity-100');
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'pointer-events-none');
+                toast.classList.remove('opacity-100');
+            }, 2400);
+        }
+    </script>
+</body>
+</html>
