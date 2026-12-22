@@ -95,20 +95,14 @@
                 <!-- Populated by JS -->
             </nav>
 
-            <!-- Language Toggle (EN/ES) & Quick Badges Pill -->
+            <!-- Quick Badges Pill -->
             <div class="flex items-center gap-1.5 sm:gap-2 flex-none">
-                <button id="btn-lang-toggle" onclick="toggleLanguage()" type="button" title="Switch Language (English / Español)"
-                    class="min-h-[36px] px-2.5 sm:px-3 rounded-xl bg-mifc-card hover:bg-mifc-maroon border border-mifc-gold/50 text-xs font-extrabold text-white flex items-center gap-1 transition-all active:scale-95">
-                    <span id="lang-en-pill" class="text-mifc-goldLight">EN</span>
-                    <span class="text-stone-500">/</span>
-                    <span id="lang-es-pill" class="text-stone-400">ES</span>
-                </button>
                 <button onclick="switchMainTab('mygame')" type="button"
                     class="min-h-[36px] px-2.5 sm:px-3 rounded-xl bg-mifc-card hover:bg-mifc-maroon border border-mifc-border hover:border-mifc-gold/60 text-xs font-bold text-mifc-goldLight flex items-center gap-1.5 transition-all active:scale-95">
                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 18.657A8 8 0 016.343 7.343S7 9 9 10c0-2 .5-5 2.986-7C14 5 16.09 5.777 17.656 7.343A7.975 7.975 0 0120 13a7.975 7.975 0 01-2.343 5.657z" />
                     </svg>
-                    <span id="header-badge-count" class="hidden sm:inline">0 Badges</span>
+                    <span id="header-badge-count">0 Badges</span>
                 </button>
             </div>
         </div>
@@ -148,7 +142,7 @@
                         </div>
                         <button onclick="resetChat()" type="button"
                             class="flex-none text-[11px] font-bold text-stone-300 hover:text-mifc-goldLight bg-mifc-card border border-mifc-border px-2.5 py-1 rounded-lg transition-all">
-                            <span id="btn-reset-label">Reset</span>
+                            Reset
                         </button>
                     </div>
 
@@ -166,7 +160,7 @@
                                 onkeydown="handleChatKeyDown(event)"></textarea>
                             <button id="btn-send" type="submit"
                                 class="flex-none min-h-[42px] px-4 rounded-xl bg-mifc-maroon hover:bg-mifc-maroonLight disabled:opacity-50 text-white border border-mifc-gold/50 font-bold text-sm flex items-center justify-center gap-1.5 shadow-md transition-all active:scale-95">
-                                <span id="btn-send-label" class="hidden sm:inline">Send</span>
+                                <span class="hidden sm:inline">Send</span>
                                 <svg class="w-4 h-4 text-mifc-goldLight" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M12 5l7 7-7 7" />
                                 </svg>
@@ -212,8 +206,8 @@
                 <!-- Header + Sub-mode Switcher -->
                 <div class="border-b border-mifc-border pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
-                        <h2 id="pb-heading" class="text-lg sm:text-xl font-extrabold text-white">MIFC Tactical Playbook & Player Roles</h2>
-                        <p id="pb-subtitle" class="text-xs sm:text-sm text-stone-300/80">Learn how High Press, Mid Press, Low Block, Build-Up & Transitions work—and your exact job on the pitch.</p>
+                        <h2 class="text-lg sm:text-xl font-extrabold text-white">MIFC Tactical Playbook & Player Roles</h2>
+                        <p class="text-xs sm:text-sm text-stone-300/80">Learn how High Press, Mid Press, Low Block, Build-Up & Transitions work—and your exact job on the pitch.</p>
                     </div>
                     <div class="inline-grid grid-cols-2 gap-1 bg-mifc-surface p-1 rounded-xl border border-mifc-border self-start sm:self-auto">
                         <button id="pb-mode-systems" onclick="setPlaybookMode('systems')" type="button"
@@ -253,8 +247,8 @@
                 <!-- Header + Outfield/GK Path Switcher -->
                 <div class="border-b border-mifc-border pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
-                        <h2 id="train-heading" class="text-lg sm:text-xl font-extrabold text-white">10-Minute Backyard & Wall-Ball Hub</h2>
-                        <p id="train-subtitle" class="text-xs sm:text-sm text-stone-300/80">Prop your phone up, hit Start, and get 1,000+ quality touches between team practices.</p>
+                        <h2 class="text-lg sm:text-xl font-extrabold text-white">10-Minute Backyard & Wall-Ball Hub</h2>
+                        <p class="text-xs sm:text-sm text-stone-300/80">Prop your phone up, hit Start, and get 1,000+ quality touches between team practices.</p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
                         <div class="inline-grid grid-cols-2 gap-1 bg-mifc-surface p-1 rounded-xl border border-mifc-border">
@@ -264,7 +258,7 @@
                                 class="min-h-[34px] px-3 rounded-lg text-xs font-bold transition-all">🧤 Goalkeeper Path</button>
                         </div>
                         <span class="inline-flex items-center gap-1.5 text-xs font-bold text-mifc-goldLight bg-mifc-card border border-mifc-border px-3 py-1.5 rounded-xl">
-                            <span id="train-done-label">Workouts Done:</span>
+                            <span>Workouts Done:</span>
                             <strong id="workouts-completed-count" class="text-white">0</strong>
                         </span>
                     </div>
@@ -274,8 +268,8 @@
                 <div id="gk-path-banner" class="hidden bg-gradient-to-r from-mifc-maroon/80 to-mifc-card border border-mifc-gold/60 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-lg">
                     <div class="space-y-1">
                         <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-mifc-gold text-mifc-bg">MIFC Goalkeeper Union</span>
-                        <h3 id="gk-banner-title" class="text-sm sm:text-base font-extrabold text-white">Dedicated Goalkeeper Development Path</h3>
-                        <p id="gk-banner-desc" class="text-xs text-stone-200/90 max-w-2xl">Master the 4 GK pillars: Set Position & W-Grip Handling, Safe Low Collapse Diving, Angle Narrowing (1v1s), and Calm Distribution with your feet.</p>
+                        <h3 class="text-sm sm:text-base font-extrabold text-white">Dedicated Goalkeeper Development Path</h3>
+                        <p class="text-xs text-stone-200/90 max-w-2xl">Master the 4 GK pillars: Set Position & W-Grip Handling, Safe Low Collapse Diving, Angle Narrowing (1v1s), and Calm Distribution with your feet.</p>
                     </div>
                     <div class="flex flex-wrap gap-2 flex-none">
                         <button onclick="openGoalkeeperCoach()" type="button"
@@ -360,8 +354,8 @@
             <div class="max-w-4xl mx-auto px-4 sm:px-6 py-5 space-y-5">
                 <div class="border-b border-mifc-border pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
-                        <h2 id="quiz-heading" class="text-lg sm:text-xl font-extrabold text-white">Soccer IQ & Beat-the-Ref Quiz</h2>
-                        <p id="quiz-subtitle" class="text-xs sm:text-sm text-stone-300/80">Sharpen your rules, pressing triggers, goalkeeper IQ, and game decisions.</p>
+                        <h2 class="text-lg sm:text-xl font-extrabold text-white">Soccer IQ & Beat-the-Ref Quiz</h2>
+                        <p class="text-xs sm:text-sm text-stone-300/80">Sharpen your rules, pressing triggers, goalkeeper IQ, and game decisions.</p>
                     </div>
                     <button id="btn-ai-quiz" onclick="generateAIQuiz()" type="button"
                         class="min-h-[38px] px-4 rounded-xl bg-gradient-to-r from-mifc-gold to-mifc-goldLight text-mifc-bg font-extrabold text-xs flex items-center gap-1.5 shadow-md hover:opacity-95 transition-all active:scale-95">
@@ -514,7 +508,7 @@
         <!-- ================================================================ -->
         <section id="view-parents" class="hidden flex-1 overflow-y-auto bg-mifc-bg">
             <div id="parents-content-root" class="max-w-7xl mx-auto px-4 sm:px-6 py-5 space-y-6">
-                <!-- Populated dynamically in English or Spanish -->
+                <!-- Populated dynamically -->
             </div>
         </section>
 
@@ -541,7 +535,6 @@
         const STORAGE_KEY = "mifc_player_app_v2";
 
         const APP_STATE = {
-            lang: 'en',             // 'en' | 'es'
             mainTab: 'coach',       // 'coach' | 'playbook' | 'train' | 'quiz' | 'mygame' | 'parents'
             coachMode: 'general',
             coachSubTab: 'chat',    // 'chat' | 'diag'
@@ -583,7 +576,6 @@
                 const raw = localStorage.getItem(STORAGE_KEY);
                 if (!raw) return;
                 const saved = JSON.parse(raw);
-                if (saved.lang) APP_STATE.lang = saved.lang;
                 if (saved.profile) Object.assign(APP_STATE.profile, saved.profile);
                 if (saved.records) Object.assign(APP_STATE.records, saved.records);
                 if (typeof saved.workoutsCompleted === 'number') APP_STATE.workoutsCompleted = saved.workoutsCompleted;
@@ -597,7 +589,6 @@
         function persistState() {
             try {
                 localStorage.setItem(STORAGE_KEY, JSON.stringify({
-                    lang: APP_STATE.lang,
                     profile: APP_STATE.profile,
                     records: APP_STATE.records,
                     workoutsCompleted: APP_STATE.workoutsCompleted,
@@ -610,147 +601,59 @@
         }
 
         // ============================================================
-        // 2. NAVIGATION, BILINGUAL STRINGS & PARENTS CONTENT
+        // 2. NAVIGATION & PARENTS CONTENT
         // ============================================================
         const MAIN_TABS = [
-            { id: 'coach', label: 'AI Coach', labelEs: 'Coach IA', icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />' },
-            { id: 'playbook', label: 'Playbook', labelEs: 'Táctica', icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />' },
-            { id: 'train', label: 'Train', labelEs: 'Entrenar', icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />' },
-            { id: 'quiz', label: 'Soccer IQ', labelEs: 'Quiz IQ', icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />' },
-            { id: 'mygame', label: 'My Game', labelEs: 'Mi Juego', icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />' },
-            { id: 'parents', label: 'Parents', labelEs: 'Padres', icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />' }
+            { id: 'coach', label: 'AI Coach', icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />' },
+            { id: 'playbook', label: 'Playbook', icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />' },
+            { id: 'train', label: 'Train', icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />' },
+            { id: 'quiz', label: 'Soccer IQ', icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />' },
+            { id: 'mygame', label: 'My Game', icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />' },
+            { id: 'parents', label: 'Parents', icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />' }
         ];
 
-        const UI_STRINGS = {
-            en: {
-                chatPlaceholder: "Ask anything: offside, high press role, goalkeeper tips, passing fix...",
-                send: "Send",
-                reset: "Reset",
-                pbHeading: "MIFC Tactical Playbook & Player Roles",
-                pbSub: "Learn how High Press, Mid Press, Low Block, Build-Up & Transitions work—and your exact job on the pitch.",
-                trainHeading: "10-Minute Backyard & Wall-Ball Hub",
-                trainSub: "Prop your phone up, hit Start, and get 1,000+ quality touches between team practices.",
-                outfieldPath: "Outfield Path",
-                gkPath: "🧤 Goalkeeper Path",
-                workoutsDone: "Workouts Done:",
-                gkBannerTitle: "Dedicated Goalkeeper Development Path",
-                gkBannerDesc: "Master the 4 GK pillars: Set Position & W-Grip Handling, Safe Low Collapse Diving, Angle Narrowing (1v1s), and Calm Distribution with your feet.",
-                quizHeading: "Soccer IQ & Beat-the-Ref Quiz",
-                quizSub: "Sharpen your rules, pressing triggers, goalkeeper IQ, and game decisions.",
-                qRules: "Rules & Offsides",
-                qPressing: "Pressing & Tactics",
-                qDecisions: "Read the Game",
-                qGk: "🧤 Goalkeeper IQ"
-            },
-            es: {
-                chatPlaceholder: "Pregunta lo que quieras: fuera de juego, presión alta, portero, pases...",
-                send: "Enviar",
-                reset: "Limpiar",
-                pbHeading: "Manual Táctico MIFC y Roles por Posición",
-                pbSub: "Aprende cómo funcionan la Presión Alta, Presión Media, Bloque Bajo, Salida y Transiciones—y tu rol exacto.",
-                trainHeading: "Centro de Entrenamiento en Casa (10 Min)",
-                trainSub: "Apoya tu teléfono, presiona Iniciar y suma más de 1,000 toques de calidad entre prácticas.",
-                outfieldPath: "Jugador de Campo",
-                gkPath: "🧤 Ruta Porteros",
-                workoutsDone: "Sesiones Hoy:",
-                gkBannerTitle: "Ruta de Desarrollo para Porteros (MIFC)",
-                gkBannerDesc: "Domina los 4 pilares del portero: Posición Base y Agarre en 'W', Caída Baja Segura, Achique de Ángulos (1v1) y Salida Calma con los Pies.",
-                quizHeading: "Quiz de Inteligencia Futbolística (IQ)",
-                quizSub: "Pon a prueba tus conocimientos de reglas, presión, portería y toma de decisiones.",
-                qRules: "Reglas y Offside",
-                qPressing: "Presión y Táctica",
-                qDecisions: "Lectura de Juego",
-                qGk: "🧤 Porteros IQ"
-            }
-        };
-
         const PARENTS_CONTENT = {
-            en: {
-                title: "Mercer Island FC — Parent Sideline & Support Guide",
-                subtitle: "Helping our players love the game, build confidence, and stay fueled all season long.",
-                sidelineTitle: "1. Sideline Behavior (Let Kids Play & Coaches Coach)",
-                sidelineBadge: "MIFC Culture",
-                sidelineDo: [
-                    "<strong>Cheer effort, bravery & teamwork:</strong> Celebrate great passes, tracking back, and positive attitude—not just goals.",
-                    "<strong>Zero 'Joystick Coaching':</strong> Avoid shouting 'Kick it!', 'Pass!', or 'Shoot!'—kids learn Soccer IQ by solving problems themselves.",
-                    "<strong>Respect Referees:</strong> Many youth refs are teenagers learning too. Stay calm and model great sportsmanship.",
-                    "<strong>Keep Body Language Positive:</strong> Players check the sideline after mistakes. A smile or thumbs-up builds fearless players."
-                ],
-                carTitle: "2. The Car Ride Home (The Most Important 15 Minutes)",
-                carBadge: "Confidence Builder",
-                carGolden: "The Golden 6 Words: “I love watching you play.”",
-                carGoldenSub: "Wait until your child brings up the game first—avoid immediate play-by-play critiques in the car.",
-                carAskTitle: "Great Questions to Ask Instead:",
-                carAsk: [
-                    "“What was the most fun part of the game today?”",
-                    "“Was there a moment you felt really proud of?”",
-                    "“How did you feel about your effort and teamwork?”",
-                    "“Where do you want to grab a snack?”"
-                ],
-                carAvoidTitle: "Avoid Right After the Whistle:",
-                carAvoid: [
-                    "“Why didn't you pass to #9?”",
-                    "“You looked tired—why weren't you running faster?”",
-                    "“The referee missed so many calls today.”"
-                ],
-                fuelTitle: "3. Youth Soccer Fueling, Hydration & Sleep",
-                fuelBadge: "Match-Day Fuel",
-                fuelCards: [
-                    { when: "90–120 Mins Before Kick-Off", color: "text-emerald-400", tips: "Easy-to-digest carbs + light protein: banana with peanut butter, oatmeal, bagel, pasta, or turkey sandwich. Avoid heavy fried/greasy foods." },
-                    { when: "Half-Time & Between Tournament Games", color: "text-mifc-goldLight", tips: "Sip water or electrolyte drink early. Quick energy snacks: orange slices, pretzels, applesauce pouch, grapes, or a granola bar." },
-                    { when: "Post-Game Recovery (Within 45 Mins)", color: "text-sky-400", tips: "Refuel muscles with carbs + protein: chocolate milk, yogurt with berries, chicken wrap, or rice bowl—plus plenty of water." },
-                    { when: "Hydration & Sleep", color: "text-amber-400", tips: "Start hydrating the night before! Youth athletes need 9–11 hours of sleep before game days for sharp focus and injury prevention." }
-                ],
-                aiTitle: "Ask the MIFC AI Coach (Parent Questions)",
-                aiPrompts: [
-                    { label: "Helping after a tough loss", q: "I am a youth soccer parent. My child had a tough loss and feels discouraged. What should I say on the car ride home to build confidence?" },
-                    { label: "Tournament weekend snack plan", q: "I am a youth soccer parent. Give me a simple, kid-friendly fueling and hydration checklist for a 2-game Saturday tournament day." },
-                    { label: "Supporting without over-coaching", q: "I am a youth soccer parent. How can I cheer from the sideline in a way that builds my child's independence and Soccer IQ without joystick coaching?" }
-                ]
-            },
-            es: {
-                title: "Mercer Island FC — Guía para Padres y Familias",
-                subtitle: "Ayudando a nuestros jugadores a amar el fútbol, ganar confianza y alimentarse bien toda la temporada.",
-                sidelineTitle: "1. Comportamiento en la Banda (Deja Jugar y Deja Entrenar)",
-                sidelineBadge: "Cultura MIFC",
-                sidelineDo: [
-                    "<strong>Aplaude el esfuerzo y el trabajo en equipo:</strong> Celebra buenos pases, correr a defender y buena actitud—no solo los goles.",
-                    "<strong>Cero 'Control Remoto':</strong> Evita gritar '¡Patea!', '¡Pásala!' o '¡Tira!'—los niños desarrollan inteligencia de juego tomando sus propias decisiones.",
-                    "<strong>Respeta a los Árbitros:</strong> Muchos árbitros juveniles también están aprendiendo. Mantén la calma y sé un ejemplo deportivo.",
-                    "<strong>Lenguaje Corporal Positivo:</strong> Los niños miran a sus padres tras un error. Una sonrisa o pulgar arriba crea jugadores valientes."
-                ],
-                carTitle: "2. El Viaje de Regreso a Casa (Los 15 Minutos Clave)",
-                carBadge: "Confianza",
-                carGolden: "La Frase de Oro: “Me encanta verte jugar.”",
-                carGoldenSub: "Deja que tu hijo/a hable del partido primero—evita analizar errores inmediatamente en el auto.",
-                carAskTitle: "Excelentes Preguntas para Hacer:",
-                carAsk: [
-                    "“¿Cuál fue la parte más divertida del partido de hoy?”",
-                    "“¿Hubo algún momento del que te sentiste muy orgulloso/a?”",
-                    "“¿Cómo te sentiste con tu esfuerzo y tus compañeros?”",
-                    "“¿Qué te gustaría comer ahora?”"
-                ],
-                carAvoidTitle: "Evita Decir Justo al Terminar:",
-                carAvoid: [
-                    "“¿Por qué no le pasaste el balón al #9?”",
-                    "“Te veías cansado, ¿por qué no corriste más rápido?”",
-                    "“El árbitro se equivocó en todo hoy.”"
-                ],
-                fuelTitle: "3. Alimentación, Hidratación y Descanso",
-                fuelBadge: "Energía de Partido",
-                fuelCards: [
-                    { when: "90–120 Minutos Antes del Partido", color: "text-emerald-400", tips: "Carbohidratos ligeros + proteína suave: plátano con mantequilla de maní, avena, pasta, arroz o sándwich de pavo. Evita comidas grasosas o fritas." },
-                    { when: "Medio Tiempo y Entre Partidos de Torneo", color: "text-mifc-goldLight", tips: "Toma agua o bebida con electrolitos temprano. Snacks rápidos: gajos de naranja, pretzels, uvas, puré de manzana o barra de granola." },
-                    { when: "Recuperación Post-Partido (Antes de 45 Min)", color: "text-sky-400", tips: "Recarga músculos con carbohidratos + proteína: leche con chocolate, yogur con fruta, wrap de pollo o tazón de arroz + mucha agua." },
-                    { when: "Hidratación y Sueño", color: "text-amber-400", tips: "¡Empieza a hidratarte desde la noche anterior! Los atletas juveniles necesitan 9–11 horas de sueño para concentrarse y prevenir lesiones." }
-                ],
-                aiTitle: "Pregunta al Coach IA de MIFC (Para Padres)",
-                aiPrompts: [
-                    { label: "Apoyar tras una derrota difícil", q: "Soy padre/madre de fútbol juvenil. Mi hijo tuvo una derrota difícil y está desanimado. ¿Qué debo decirle en el viaje de regreso a casa para fortalecer su confianza?" },
-                    { label: "Plan de snacks para torneo", q: "Soy padre/madre de fútbol juvenil. Dame una lista sencilla de alimentación e hidratación para un sábado de torneo con 2 partidos." },
-                    { label: "Animar sin dar instrucciones", q: "Soy padre/madre de fútbol juvenil. ¿Cómo puedo animar desde la banda para desarrollar la confianza y toma de decisiones de mi hijo sin dar órdenes?" }
-                ]
-            }
+            title: "Mercer Island FC — Parent Sideline & Support Guide",
+            subtitle: "Helping our players love the game, build confidence, and stay fueled all season long.",
+            sidelineTitle: "1. Sideline Behavior (Let Kids Play & Coaches Coach)",
+            sidelineBadge: "MIFC Culture",
+            sidelineDo: [
+                "<strong>Cheer effort, bravery & teamwork:</strong> Celebrate great passes, tracking back, and positive attitude—not just goals.",
+                "<strong>Zero 'Joystick Coaching':</strong> Avoid shouting 'Kick it!', 'Pass!', or 'Shoot!'—kids learn Soccer IQ by solving problems themselves.",
+                "<strong>Respect Referees:</strong> Many youth refs are teenagers learning too. Stay calm and model great sportsmanship.",
+                "<strong>Keep Body Language Positive:</strong> Players check the sideline after mistakes. A smile or thumbs-up builds fearless players."
+            ],
+            carTitle: "2. The Car Ride Home (The Most Important 15 Minutes)",
+            carBadge: "Confidence Builder",
+            carGolden: "The Golden 6 Words: “I love watching you play.”",
+            carGoldenSub: "Wait until your child brings up the game first—avoid immediate play-by-play critiques in the car.",
+            carAskTitle: "Great Questions to Ask Instead:",
+            carAsk: [
+                "“What was the most fun part of the game today?”",
+                "“Was there a moment you felt really proud of?”",
+                "“How did you feel about your effort and teamwork?”",
+                "“Where do you want to grab a snack?”"
+            ],
+            carAvoidTitle: "Avoid Right After the Whistle:",
+            carAvoid: [
+                "“Why didn't you pass to #9?”",
+                "“You looked tired—why weren't you running faster?”",
+                "“The referee missed so many calls today.”"
+            ],
+            fuelTitle: "3. Youth Soccer Fueling, Hydration & Sleep",
+            fuelBadge: "Match-Day Fuel",
+            fuelCards: [
+                { when: "90–120 Mins Before Kick-Off", color: "text-emerald-400", tips: "Easy-to-digest carbs + light protein: banana with peanut butter, oatmeal, bagel, pasta, or turkey sandwich. Avoid heavy fried/greasy foods." },
+                { when: "Half-Time & Between Tournament Games", color: "text-mifc-goldLight", tips: "Sip water or electrolyte drink early. Quick energy snacks: orange slices, pretzels, applesauce pouch, grapes, or a granola bar." },
+                { when: "Post-Game Recovery (Within 45 Mins)", color: "text-sky-400", tips: "Refuel muscles with carbs + protein: chocolate milk, yogurt with berries, chicken wrap, or rice bowl—plus plenty of water." },
+                { when: "Hydration & Sleep", color: "text-amber-400", tips: "Start hydrating the night before! Youth athletes need 9–11 hours of sleep before game days for sharp focus and injury prevention." }
+            ],
+            aiTitle: "Ask the MIFC AI Coach (Parent Questions)",
+            aiPrompts: [
+                { label: "Helping after a tough loss", q: "I am a youth soccer parent. My child had a tough loss and feels discouraged. What should I say on the car ride home to build confidence?" },
+                { label: "Tournament weekend snack plan", q: "I am a youth soccer parent. Give me a simple, kid-friendly fueling and hydration checklist for a 2-game Saturday tournament day." },
+                { label: "Supporting without over-coaching", q: "I am a youth soccer parent. How can I cheer from the sideline in a way that builds my child's independence and Soccer IQ without joystick coaching?" }
+            ]
         };
 
         // ============================================================
@@ -909,12 +812,9 @@
                         <rect x="268" y="54" width="44" height="92" fill="none" stroke="#86efac" stroke-opacity="0.4" stroke-width="1.2"/>
                         <rect x="200" y="10" width="110" height="180" fill="#D4AF37" fill-opacity="0.16" rx="4"/>
                         <text x="255" y="24" text-anchor="middle" fill="#F0C75E" font-size="9" font-weight="800">PRESSING ZONE</text>
-                        <!-- Opponents (white) -->
                         <circle cx="296" cy="100" r="6" fill="#e5e7eb"/><circle cx="262" cy="70" r="6" fill="#e5e7eb"/><circle cx="262" cy="130" r="6" fill="#e5e7eb"/><circle cx="230" cy="30" r="6" fill="#e5e7eb"/>
-                        <!-- Curved pressing arrow -->
                         <path d="M210 96 Q235 80 256 72" fill="none" stroke="#F0C75E" stroke-width="2" stroke-dasharray="4 3"/>
                         <path d="M202 44 L224 33" fill="none" stroke="#F0C75E" stroke-width="2"/>
-                        <!-- MIFC players (maroon + gold stroke) -->
                         <circle cx="206" cy="98" r="7" fill="#6D1D3A" stroke="#F0C75E" stroke-width="1.8"/><text x="206" y="101" text-anchor="middle" fill="#fff" font-size="7" font-weight="800">9</text>
                         <circle cx="198" cy="46" r="7" fill="#6D1D3A" stroke="#F0C75E" stroke-width="1.8"/><text x="198" y="49" text-anchor="middle" fill="#fff" font-size="7" font-weight="800">11</text>
                         <circle cx="195" cy="135" r="7" fill="#6D1D3A" stroke="#F0C75E" stroke-width="1.8"/><text x="195" y="138" text-anchor="middle" fill="#fff" font-size="7" font-weight="800">7</text>
@@ -950,7 +850,6 @@
                         <text x="160" y="24" text-anchor="middle" fill="#F0C75E" font-size="9" font-weight="800">MID-BLOCK TRAP</text>
                         <circle cx="176" cy="36" r="18" fill="#ef4444" fill-opacity="0.22" stroke="#fca5a5" stroke-dasharray="3 2"/>
                         <circle cx="176" cy="36" r="5" fill="#e5e7eb"/>
-                        <!-- MIFC compact 2 lines -->
                         <circle cx="182" cy="86" r="7" fill="#6D1D3A" stroke="#F0C75E" stroke-width="1.8"/><text x="182" y="89" text-anchor="middle" fill="#fff" font-size="7" font-weight="800">9</text>
                         <circle cx="154" cy="52" r="7" fill="#6D1D3A" stroke="#F0C75E" stroke-width="1.8"/><text x="154" y="55" text-anchor="middle" fill="#fff" font-size="7" font-weight="800">11</text>
                         <circle cx="148" cy="92" r="7" fill="#6D1D3A" stroke="#F0C75E" stroke-width="1.8"/><text x="148" y="95" text-anchor="middle" fill="#fff" font-size="7" font-weight="800">8</text>
@@ -985,7 +884,6 @@
                         <text x="69" y="103" text-anchor="middle" fill="#fecaca" font-size="8" font-weight="800">Z14</text>
                         <rect x="12" y="14" width="96" height="172" fill="#D4AF37" fill-opacity="0.12" rx="4"/>
                         <text x="60" y="26" text-anchor="middle" fill="#F0C75E" font-size="9" font-weight="800">LOW BLOCK</text>
-                        <!-- Two tight defensive banks -->
                         <circle cx="24" cy="100" r="7" fill="#D4AF37" stroke="#fff" stroke-width="1.5"/><text x="24" y="103" text-anchor="middle" fill="#12070C" font-size="7" font-weight="900">GK</text>
                         <circle cx="56" cy="52" r="7" fill="#6D1D3A" stroke="#F0C75E" stroke-width="1.8"/><text x="56" y="55" text-anchor="middle" fill="#fff" font-size="7" font-weight="800">3</text>
                         <circle cx="54" cy="84" r="7" fill="#6D1D3A" stroke="#F0C75E" stroke-width="1.8"/><text x="54" y="87" text-anchor="middle" fill="#fff" font-size="7" font-weight="800">4</text>
@@ -1017,7 +915,6 @@
                     <svg viewBox="0 0 320 200" class="w-full h-auto rounded-xl border border-mifc-border bg-emerald-950">
                         <rect x="8" y="8" width="304" height="184" fill="#14532d" stroke="#86efac" stroke-opacity="0.4" stroke-width="1.5" rx="6"/>
                         <rect x="8" y="54" width="44" height="92" fill="none" stroke="#86efac" stroke-opacity="0.45" stroke-width="1.2"/>
-                        <!-- Passing triangles -->
                         <path d="M28 100 L66 56 L112 96 Z" fill="#D4AF37" fill-opacity="0.16" stroke="#F0C75E" stroke-dasharray="4 3"/>
                         <path d="M66 56 L122 26 L168 62" fill="none" stroke="#F0C75E" stroke-width="1.8"/>
                         <circle cx="28" cy="100" r="7" fill="#D4AF37" stroke="#fff" stroke-width="1.5"/><text x="28" y="103" text-anchor="middle" fill="#12070C" font-size="7" font-weight="900">GK</text>
@@ -1248,7 +1145,6 @@
             renderReflections();
             renderParentsView();
             updateProfileHeader();
-            applyLanguageUI();
 
             window.addEventListener('resize', syncCoachResponsivePanels);
             syncCoachResponsivePanels();
@@ -1256,55 +1152,14 @@
         };
 
         // ============================================================
-        // 7. MAIN NAVIGATION & BILINGUAL TOGGLE
+        // 7. MAIN NAVIGATION
         // ============================================================
-        function toggleLanguage() {
-            APP_STATE.lang = APP_STATE.lang === 'en' ? 'es' : 'en';
-            persistState();
-            applyLanguageUI();
-            showToast(APP_STATE.lang === 'es' ? 'Idioma: Español (Coach IA responde en Español)' : 'Language: English');
-        }
-
-        function applyLanguageUI() {
-            const isEs = APP_STATE.lang === 'es';
-            const t = UI_STRINGS[APP_STATE.lang];
-
-            document.getElementById('lang-en-pill').className = isEs ? 'text-stone-400' : 'text-mifc-goldLight';
-            document.getElementById('lang-es-pill').className = isEs ? 'text-mifc-goldLight' : 'text-stone-400';
-
-            document.getElementById('chat-input').placeholder = t.chatPlaceholder;
-            document.getElementById('btn-send-label').textContent = t.send;
-            document.getElementById('btn-reset-label').textContent = t.reset;
-
-            document.getElementById('pb-heading').textContent = t.pbHeading;
-            document.getElementById('pb-subtitle').textContent = t.pbSub;
-            document.getElementById('train-heading').textContent = t.trainHeading;
-            document.getElementById('train-subtitle').textContent = t.trainSub;
-            document.getElementById('train-done-label').textContent = t.workoutsDone;
-            document.getElementById('gk-banner-title').textContent = t.gkBannerTitle;
-            document.getElementById('gk-banner-desc').textContent = t.gkBannerDesc;
-            document.getElementById('train-path-outfield').textContent = t.outfieldPath;
-            document.getElementById('train-path-gk').textContent = t.gkPath;
-
-            document.getElementById('quiz-heading').textContent = t.quizHeading;
-            document.getElementById('quiz-subtitle').textContent = t.quizSub;
-            document.getElementById('qcat-rules').textContent = t.qRules;
-            document.getElementById('qcat-pressing').textContent = t.qPressing;
-            document.getElementById('qcat-decisions').textContent = t.qDecisions;
-            document.getElementById('qcat-gk').textContent = t.qGk;
-
-            renderMainNavs();
-            renderParentsView();
-        }
-
         function renderMainNavs() {
             const desk = document.getElementById('desktop-nav');
             const mob = document.getElementById('mobile-bottom-nav');
-            const isEs = APP_STATE.lang === 'es';
 
             desk.innerHTML = MAIN_TABS.map(t => {
                 const active = t.id === APP_STATE.mainTab;
-                const lbl = isEs ? t.labelEs : t.label;
                 return `
                     <button onclick="switchMainTab('${t.id}')" type="button"
                         class="min-h-[36px] px-3 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all ${
@@ -1313,14 +1168,13 @@
                                 : 'text-stone-300 hover:text-white hover:bg-mifc-card'
                         }">
                         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">${t.icon}</svg>
-                        <span>${lbl}</span>
+                        <span>${t.label}</span>
                     </button>
                 `;
             }).join('');
 
             mob.innerHTML = MAIN_TABS.map(t => {
                 const active = t.id === APP_STATE.mainTab;
-                const lbl = isEs ? t.labelEs : t.label;
                 return `
                     <button onclick="switchMainTab('${t.id}')" type="button"
                         class="min-h-[48px] rounded-xl flex flex-col items-center justify-center gap-0.5 text-[9px] sm:text-[10px] font-bold transition-all px-0.5 ${
@@ -1329,7 +1183,7 @@
                                 : 'text-stone-400 hover:text-stone-200'
                         }">
                         <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="${active ? '2.4' : '1.9'}">${t.icon}</svg>
-                        <span class="truncate max-w-full">${lbl}</span>
+                        <span class="truncate max-w-full">${t.label}</span>
                     </button>
                 `;
             }).join('');
@@ -1572,25 +1426,22 @@
 
             const m = COACH_MODES[APP_STATE.coachMode];
             const p = APP_STATE.profile;
-            const langInstruction = APP_STATE.lang === 'es'
-                ? 'IMPORTANT: Respond 100% in warm, natural, youth-friendly SPANISH (Español), using clear soccer terms like fuera de juego, presión alta, bloque bajo, portero, and desmarque.'
-                : 'Respond in warm, encouraging, youth-friendly English.';
 
             const systemPrompt = `You are a warm, encouraging, elite UEFA/USSF Youth Soccer Coach for Mercer Island FC.
-${langInstruction}
+Respond in warm, encouraging, youth-friendly English.
 Player Profile: Name: ${p.name} | Age Format: ${p.format} | Favorite Position: ${p.position} | Weekly Goal: ${p.goal}.
 Active Tab: ${m.label} (${m.subtitle}).
 
 You know ALL areas of soccer: Laws of the Game (offsides, 7v7 build-out line, handballs, restarts), formations, High Press / Mid Press / Low Block & every player's role, Goalkeeping (set position, W-grip, diving, distribution), build-up, transitions, technical biomechanics, youth mindset, and positive soccer parenting (sideline behavior, car ride home, fueling).
 - Tailor explanations to their ${p.format} game format and keep answers encouraging, clear, and concise (~120-200 words).
 - If asked about rules, formations, parenting, or general soccer, use:
-  ### Simple Answer (or ### Respuesta Sencilla in Spanish)
-  ### On-the-Pitch Example (or ### Ejemplo Práctico in Spanish)
-  ### Quick Pro Tip (or ### Consejo Pro in Spanish)
+  ### Simple Answer
+  ### On-the-Pitch Example
+  ### Quick Pro Tip
 - If asked about technique, goalkeeping, pressing, or a drill/fix, use:
-  ### Key Cue (or ### Clave Técnica in Spanish)
-  ### Why It Matters (or ### Por Qué Importa in Spanish)
-  ### Quick Practice Fix (or ### Ejercicio Rápido in Spanish)`;
+  ### Key Cue
+  ### Why It Matters
+  ### Quick Practice Fix`;
 
             try {
                 const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${apiKey}`;
@@ -2097,11 +1948,10 @@ You know ALL areas of soccer: Laws of the Game (offsides, 7v7 build-out line, ha
             const card = document.getElementById('quiz-card');
             card.innerHTML = `<div class="py-10 text-center text-sm text-mifc-goldLight font-bold animate-pulse">Building a fresh ${APP_STATE.profile.format} quiz for ${APP_STATE.profile.position}...</div>`;
 
-            const langQuizNote = APP_STATE.lang === 'es' ? 'Write ALL questions, options, and explanations in natural, kid-friendly SPANISH (Español).' : 'Write in English.';
             const payload = {
                 contents: [{
                     parts: [{
-                        text: `Create a fun, kid-friendly 5-question multiple-choice soccer quiz for a ${APP_STATE.profile.format} youth player whose favorite position is ${APP_STATE.profile.position}. Mix rules/offsides, pressing triggers (high press/mid press/low block), and goalkeeping/decisions. ${langQuizNote} Each question must have 4 options, an answer index (0-3), and a short encouraging explanation.`
+                        text: `Create a fun, kid-friendly 5-question multiple-choice soccer quiz in English for a ${APP_STATE.profile.format} youth player whose favorite position is ${APP_STATE.profile.position}. Mix rules/offsides, pressing triggers (high press/mid press/low block), and goalkeeping/decisions. Each question must have 4 options, an answer index (0-3), and a short encouraging explanation.`
                     }]
                 }],
                 generationConfig: {
@@ -2307,23 +2157,17 @@ You know ALL areas of soccer: Laws of the Game (offsides, 7v7 build-out line, ha
         }
 
         // ============================================================
-        // 13. VIEW 6: PARENTS PAGE RENDERER (BILINGUAL EN / ES)
+        // 13. VIEW 6: PARENTS PAGE RENDERER
         // ============================================================
         function renderParentsView() {
             const root = document.getElementById('parents-content-root');
             if (!root) return;
-            const c = PARENTS_CONTENT[APP_STATE.lang];
+            const c = PARENTS_CONTENT;
 
             root.innerHTML = `
-                <div class="border-b border-mifc-border pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                    <div>
-                        <h2 class="text-lg sm:text-xl font-extrabold text-white">${c.title}</h2>
-                        <p class="text-xs sm:text-sm text-stone-300/80">${c.subtitle}</p>
-                    </div>
-                    <button onclick="toggleLanguage()" type="button"
-                        class="self-start sm:self-auto min-h-[34px] px-3.5 rounded-xl bg-mifc-card hover:bg-mifc-maroon border border-mifc-gold/50 text-xs font-bold text-mifc-goldLight transition-all">
-                        ${APP_STATE.lang === 'en' ? 'Ver en Español 🇪🇸' : 'View in English 🇺🇸'}
-                    </button>
+                <div class="border-b border-mifc-border pb-4">
+                    <h2 class="text-lg sm:text-xl font-extrabold text-white">${c.title}</h2>
+                    <p class="text-xs sm:text-sm text-stone-300/80">${c.subtitle}</p>
                 </div>
 
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
